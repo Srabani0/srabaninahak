@@ -62,8 +62,17 @@ export interface SocialLink {
 
 export interface Stat {
   label: string;
+  /** Can have up to 2 decimals (e.g. 4.8); the counter shows the same precision. */
   value: number;
+  /** Shown before the number, e.g. "₹" or "#". */
+  prefix?: string;
   suffix?: string;
+}
+
+/** Decimal places to display for a stat value (0–2). */
+export function statDecimals(value: number): number {
+  const frac = String(value).split(".")[1] ?? "";
+  return Math.min(frac.length, 2);
 }
 
 export interface TimelineItem {

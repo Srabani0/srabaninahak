@@ -19,7 +19,9 @@ import { SmartImage } from "@/components/ui/smart-image";
 import { RecruiterSummary } from "@/components/sections/home/recruiter-summary";
 import { getAchievements, getExperiences, getFeaturedProjects, getSkillsWithProjects, getTestimonials, getVentures } from "@/db/queries/content";
 import { getSiteSettings } from "@/db/queries/settings";
+import { statsGridClass } from "@/lib/stats";
 import { cn, formatMonthYear, whatsappLink } from "@/lib/utils";
+import { statDecimals } from "@/types/content";
 
 export const revalidate = 3600;
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -61,12 +63,12 @@ export default async function HomePage() {
       {/* Stats */}
       {settings.stats.length > 0 && (
         <section id="after-hero" aria-label="Quick stats" className="border-b border-line">
-          <dl className="container-page grid grid-cols-2 divide-line py-10 md:grid-cols-4 md:divide-x">
+          <dl className={cn("container-page grid divide-line py-10", statsGridClass(settings.stats.length))}>
             {settings.stats.map((s, i) => (
-              <Reveal key={s.label} delay={i * 0.08} className="px-2 py-4 md:px-8">
+              <Reveal key={`${i}-${s.label}`} delay={i * 0.08} className="min-w-0 px-2 py-4 md:px-8">
                 <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">{s.label}</dt>
                 <dd className="mt-2 font-display text-5xl font-bold sm:text-6xl">
-                  <Counter value={s.value} suffix={s.suffix} />
+                  <Counter value={s.value} prefix={s.prefix} suffix={s.suffix} decimals={statDecimals(s.value)} />
                 </dd>
               </Reveal>
             ))}

@@ -3,6 +3,7 @@
 import {
   Award,
   BookOpen,
+  ChartColumn,
   Briefcase,
   ExternalLink,
   FileBadge,
@@ -55,6 +56,7 @@ export const adminNav = [
     group: "Site",
     items: [
       { href: "/admin/hero", label: "Hero photo", icon: ImageUp },
+      { href: "/admin/stats", label: "Home stats", icon: ChartColumn },
       { href: "/admin/media", label: "Media library", icon: Library },
       { href: "/admin/settings", label: "Settings", icon: Settings },
       { href: "/admin/account", label: "Account", icon: UserCog },

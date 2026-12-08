@@ -25,6 +25,7 @@ export const SETTINGS_SECTIONS: (Section & { id: string })[] = [
   {
     id: "about",
     title: "About",
+    description: "The home-page numbers strip has its own page: Admin → Home stats.",
     fields: [
       { name: "aboutShort", label: "Short bio", kind: "textarea", rows: 3, max: 600, full: true, help: "Used on the home page, résumé page and in search results." },
       { name: "aboutLong", label: "Full story", kind: "richtext" },
@@ -40,18 +41,6 @@ export const SETTINGS_SECTIONS: (Section & { id: string })[] = [
         ],
       },
       { name: "availabilityNote", label: "Availability note", kind: "text", max: 200, full: true, placeholder: "Open to internships from June 2027" },
-      {
-        name: "stats",
-        label: "Stats (counters)",
-        kind: "repeater",
-        itemLabel: "Stat",
-        max: 6,
-        fields: [
-          { name: "label", label: "Label", kind: "text", required: true, max: 60 },
-          { name: "value", label: "Value", kind: "number", min: 0 },
-          { name: "suffix", label: "Suffix", kind: "text", max: 6 },
-        ],
-      },
       {
         name: "education",
         label: "Education",
