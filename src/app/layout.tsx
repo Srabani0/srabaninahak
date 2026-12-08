@@ -1,0 +1,64 @@
+import type { Metadata, Viewport } from "next";
+import { Caveat, Inter, JetBrains_Mono, Syne } from "next/font/google";
+
+import { ThemeProvider } from "@/components/layout/theme-provider";
+import { getSiteSettings } from "@/db/queries/settings";
+import { siteUrl } from "@/lib/site";
+import { cn } from "@/lib/utils";
+import "./globals.css";
+
+const syne = Syne({ subsets: ["latin"], variable: "--font-syne", display: "swap" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const caveat = Caveat({ subsets: ["latin"], variable: "--font-caveat", display: "swap" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
+
+const HEX = /^#[0-9a-f]{6}$/i;
+
+/**
+ * Runs before first paint: decides whether motion is on (OS reduced-motion + stored recruiter mode)
+ * so CSS "before" states never flash. Static string — no user input.
+ */
+const motionBootScript = `(function(){try{var d=document.documentElement,m=localStorage.getItem("sp:experience-mode"),r=matchMedia("(prefers-reduced-motion: reduce)").matches;d.dataset.mode=m==="recruiter"?"recruiter":"explorer";d.dataset.motion=!r&&m!=="recruiter"?"on":"off";}catch(e){}})();`;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  const title = settings?.seo.title || "Srabani — Portfolio";
+  const description = settings?.seo.description || "Full-stack developer & UI/UX designer.";
+  return {
+    metadataBase: new URL(siteUrl),
+    title: { default: title, template: `%s · ${settings?.ownerName?.split(" ")[0] ?? "Srabani"}` },
+    description,
+    keywords: settings?.seo.keywords,
+    openGraph: { type: "website", siteName: title, title, description, url: siteUrl },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F6F1E7" },
+    { media: "(prefers-color-scheme: dark)", color: "#0E1116" },
+  ],
+};
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const settings = await getSiteSettings();
+  // Admin-editable accent → CSS variable. Validated as a strict hex colour to avoid CSS injection.
+  const accent = settings?.accentColor && HEX.test(settings.accentColor) ? settings.accentColor : null;
+
+  return (
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={cn(syne.variable, inter.variable, caveat.variable, jetbrains.variable)}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: motionBootScript }} />
+        {accent && <style>{`:root{--accent:${accent}}`}</style>}
+      </head>
+      <body className="paper-grain">
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
+    </html>
+  );
+}

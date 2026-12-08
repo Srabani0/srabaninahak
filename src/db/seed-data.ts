@@ -1,0 +1,483 @@
+/**
+ * Sample content for first run. Everything here is editable in /admin afterwards.
+ * Values in [BRACKETS] or marked "sample" are placeholders to replace.
+ */
+import { doc, h, p, quote, ul } from "@/lib/rich-text";
+import type {
+  NewAchievement,
+  NewEventItem,
+  NewExperience,
+  NewProject,
+  NewSkill,
+  NewVenture,
+  SiteSettings,
+} from "./schema";
+
+const img = (name: string) => `/seed/${name}`;
+
+export const settingsSeed = (contactEmail: string): Omit<SiteSettings, "id" | "updatedAt"> => ({
+  ownerName: "Srabani [SURNAME]",
+  heroTitle: "I turn rough sketches into products people love.",
+  heroSubtitle:
+    "Full-stack developer & UI/UX designer — I take ideas from a napkin sketch through design, frontend, backend and QA.",
+  heroRoles: ["Designer", "Developer", "Tester", "Organizer"],
+  currentlyStatus: "Building a story-based DSA learning game",
+  aboutShort:
+    "I'm a B.Sc. Computer Science student and developer at Nexus Infotech who loves the whole journey — from wireframes and SRS docs to shipping and testing. I also organise tech events and run @b_creative_0, a page about creativity and critical thinking.",
+  aboutLong: doc(
+    p(
+      "My favourite part of building software is the moment a scribble on paper becomes something people can click. I work across the whole stack — design, frontend, backend and QA — so I can carry an idea all the way to a polished product.",
+    ),
+    p(
+      "At Nexus Infotech I build client and internal projects, write SRS documents and own deliverables end-to-end. Outside work I initiated our college tech fest Synapse, lead a team at the Viksit Bharat Young Leaders Dialogue, and build ventures of my own.",
+    ),
+  ),
+  photoUrl: img("portrait.svg"),
+  photoPublicId: null,
+  photoAlt: "Sketch-style placeholder portrait of Srabani",
+  heroPhotoUrl: null,
+  heroPhotoPublicId: null,
+  heroPhotoAlt: null,
+  heroPhotoPosition: "center",
+  email: contactEmail,
+  whatsappNumber: "910000000000",
+  whatsappMessage: "Hi Srabani! I found your portfolio and would love to chat about…",
+  location: "Odisha, India",
+  availability: "open",
+  availabilityNote: "Open to internships, freelance projects and collaborations.",
+  socials: [
+    { platform: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/[LINKEDIN]" },
+    { platform: "github", label: "GitHub", url: "https://github.com/[GITHUB]" },
+    { platform: "instagram", label: "Instagram", url: "https://www.instagram.com/b_creative_0/" },
+  ],
+  resumeUrl: null,
+  resumePublicId: null,
+  accentColor: "#FF5A3C",
+  showWhatsappFab: true,
+  stats: [
+    { label: "Projects shipped", value: 12, suffix: "+" },
+    { label: "Events organised", value: 3 },
+    { label: "Team members led", value: 3 },
+    { label: "Cups of chai per bug", value: 2 },
+  ],
+  timeline: [
+    { year: "2023", title: "Started B.Sc. Computer Science", description: "Joined SBR Govt. Women's College and wrote my first real program." },
+    { year: "2024", title: "Fell in love with design", description: "Started sketching interfaces before coding them — and never stopped." },
+    { year: "2025", title: "Joined Nexus Infotech", description: "Client + internal projects, SRS documents and end-to-end deliverables." },
+    { year: "2025", title: "Launched Synapse", description: "Initiated and organised our college's first tech fest." },
+    { year: "2026", title: "Building ventures", description: "A gamified DSA platform and FoundFlow / Petal & Papers." },
+  ],
+  values: [
+    { title: "Sketch first", description: "Every good product starts as a messy drawing. I think on paper before I think in code." },
+    { title: "Own the whole loop", description: "Design, build, test, ship, learn. I care about the parts nobody sees." },
+    { title: "Make it kind", description: "Accessible, fast and friendly software is a form of respect." },
+  ],
+  funFacts: [
+    "I keep a sketchbook just for UI ideas.",
+    "I explain algorithms using stories (it works!).",
+    "My Instagram page is about thinking creatively, not just looking creative.",
+  ],
+  whatIDo: [
+    { area: "design", title: "Design", description: "User flows, wireframes, high-fidelity UI and design systems.", tools: ["Figma", "Canva", "Design systems"] },
+    { area: "frontend", title: "Frontend", description: "Accessible, animated, responsive interfaces.", tools: ["React", "Next.js", "TypeScript", "Tailwind"] },
+    { area: "backend", title: "Backend", description: "APIs, databases and auth that stay out of the way.", tools: ["Node.js", "PostgreSQL", "Drizzle"] },
+    { area: "qa", title: "QA", description: "Test plans, manual + automated testing and SRS-driven acceptance.", tools: ["Playwright", "Vitest", "Test cases"] },
+  ],
+  education: [
+    {
+      institution: "SBR Govt. Women's College",
+      degree: "B.Sc.",
+      field: "Computer Science",
+      start: "2023",
+      current: true,
+      description: "3rd year. Initiated and organised the college tech fest Synapse.",
+    },
+  ],
+  creative: {
+    instagramHandle: "@b_creative_0",
+    instagramUrl: "https://www.instagram.com/b_creative_0/",
+    tagline: "Be Creative",
+    description:
+      "A page about creativity, critical thinking and turning creative skills into income — short, practical ideas you can try today.",
+    topics: ["Creativity", "Critical thinking", "Monetizing creative skills"],
+  },
+  seo: {
+    title: "Srabani — Full-stack developer & UI/UX designer",
+    description:
+      "Portfolio of Srabani: full-stack developer and UI/UX designer who turns rough ideas into polished products — design, frontend, backend and QA.",
+    keywords: ["Srabani", "portfolio", "full-stack developer", "UI/UX designer", "Next.js"],
+  },
+});
+
+const baseSkills: NewSkill[] = [
+  // Design
+  { name: "Figma", category: "design", proficiency: 4, icon: "figma" },
+  { name: "Wireframing", category: "design", proficiency: 5, icon: "pen-tool" },
+  { name: "Design Systems", category: "design", proficiency: 4, icon: "layers" },
+  { name: "Canva", category: "design", proficiency: 5, icon: "palette" },
+  // Frontend
+  { name: "HTML & CSS", category: "frontend", proficiency: 5, icon: "code" },
+  { name: "JavaScript", category: "frontend", proficiency: 4, icon: "braces" },
+  { name: "TypeScript", category: "frontend", proficiency: 4, icon: "file-code" },
+  { name: "React", category: "frontend", proficiency: 4, icon: "atom" },
+  { name: "Next.js", category: "frontend", proficiency: 4, icon: "triangle" },
+  { name: "Tailwind CSS", category: "frontend", proficiency: 5, icon: "wind" },
+  // Backend
+  { name: "Node.js", category: "backend", proficiency: 4, icon: "server" },
+  { name: "PostgreSQL", category: "backend", proficiency: 3, icon: "database" },
+  { name: "REST APIs", category: "backend", proficiency: 4, icon: "plug" },
+  { name: "Drizzle ORM", category: "backend", proficiency: 3, icon: "droplets" },
+  // QA
+  { name: "Manual Testing", category: "qa", proficiency: 5, icon: "clipboard-check" },
+  { name: "Test Case Design", category: "qa", proficiency: 4, icon: "list-checks" },
+  { name: "Playwright", category: "qa", proficiency: 3, icon: "theater" },
+  { name: "SRS Documentation", category: "qa", proficiency: 5, icon: "file-text" },
+  // Tools
+  { name: "Git & GitHub", category: "tools", proficiency: 4, icon: "git-branch" },
+  { name: "VS Code", category: "tools", proficiency: 5, icon: "terminal" },
+  { name: "Vercel", category: "tools", proficiency: 4, icon: "cloud" },
+  // Soft
+  { name: "Leadership", category: "soft", proficiency: 5, icon: "flag" },
+  { name: "Public Speaking", category: "soft", proficiency: 4, icon: "mic" },
+  { name: "Event Management", category: "soft", proficiency: 5, icon: "calendar" },
+  { name: "Storytelling", category: "soft", proficiency: 5, icon: "book-open" },
+];
+
+export const skillsSeed: NewSkill[] = baseSkills.map((s, i) => ({ ...s, status: "published" as const, sortOrder: i }));
+
+type ProjectSeed = NewProject & { skills: string[] };
+
+export const projectsSeed: ProjectSeed[] = [
+  {
+    title: "DSA Quest",
+    slug: "dsa-quest",
+    summary: "A story-driven game that teaches data structures & algorithms through quests, characters and boss fights.",
+    category: "EdTech",
+    techStack: ["Next.js", "TypeScript", "PostgreSQL", "Tailwind CSS"],
+    role: "Founder · Design + Full-stack",
+    team: "Solo (with 2 student testers)",
+    startDate: "2025-08-01",
+    liveUrl: null,
+    repoUrl: null,
+    coverImageUrl: img("project-1.svg"),
+    coverImageAlt: "Hand-drawn wireframe of the DSA Quest world map",
+    content: doc(p("DSA Quest turns algorithm practice into a narrative adventure. Each island is a topic, each quest a problem, each boss a classic interview question.")),
+    problem: doc(p("Students memorise DSA patterns for exams but rarely build intuition. Practice platforms feel like a wall of problems with no story or progress.")),
+    process: doc(p("I sketched the world map on paper first, then ran paper-prototype sessions with classmates to find which metaphors made sense."), ul(["Paper prototypes with 6 students", "Story outline per topic", "Low-fi Figma flows"])),
+    build: doc(p("Built with Next.js App Router, server actions and Postgres. A small state machine drives quest progression and unlocks.")),
+    testing: doc(p("Wrote acceptance criteria per quest and tested each level manually; automated smoke tests cover login and progression.")),
+    results: doc(p("Early testers finished 3× more problems per session compared to their usual practice routine (sample metric — replace with real data).")),
+    metrics: [
+      { label: "Quests designed", value: 24 },
+      { label: "Tester retention", value: 80, suffix: "%" },
+      { label: "Avg. session", value: 22, suffix: " min" },
+    ],
+    status: "published",
+    isFeatured: true,
+    sortOrder: 0,
+    skills: ["Next.js", "TypeScript", "PostgreSQL", "Figma", "Wireframing", "Storytelling"],
+  },
+  {
+    title: "Petal & Papers",
+    slug: "petal-and-papers",
+    summary: "A personalised gift platform where customers design hand-crafted bouquets and paper gifts step by step.",
+    category: "E-commerce",
+    techStack: ["React", "Node.js", "Tailwind CSS"],
+    role: "Co-founder · Product design + Frontend",
+    team: "3 people",
+    startDate: "2025-11-01",
+    coverImageUrl: img("project-2.svg"),
+    coverImageAlt: "Sketch of the Petal & Papers gift builder flow",
+    content: doc(p("The storefront for FoundFlow's first brand — a guided gift builder that feels like crafting with a friend.")),
+    problem: doc(p("Personalised gifts are usually ordered over chat with endless back-and-forth and unclear pricing.")),
+    process: doc(p("Mapped the ordering conversation into a 4-step builder and validated it with real customers.")),
+    build: doc(p("React frontend with a live preview, Node API for orders and an admin view for the craft team.")),
+    testing: doc(p("Usability testing with 10 customers; fixed 14 friction points before launch.")),
+    results: doc(p("Selected by the university as a promising student venture idea.")),
+    metrics: [
+      { label: "Steps to order", value: 4 },
+      { label: "Usability fixes", value: 14 },
+    ],
+    status: "published",
+    isFeatured: true,
+    sortOrder: 1,
+    skills: ["React", "Node.js", "Tailwind CSS", "Figma", "Design Systems"],
+  },
+  {
+    title: "Synapse Fest Portal",
+    slug: "synapse-fest-portal",
+    summary: "Registration, schedule and live updates for Synapse — the tech fest I initiated at my college.",
+    category: "Web App",
+    techStack: ["Next.js", "TypeScript", "Tailwind CSS"],
+    role: "Organizer · Full-stack",
+    team: "4 people",
+    startDate: "2025-01-10",
+    endDate: "2025-03-01",
+    coverImageUrl: img("project-3.svg"),
+    coverImageAlt: "Wireframe sketch of the Synapse registration page",
+    content: doc(p("One place for participants to register, see the schedule and get live announcements.")),
+    problem: doc(p("Registrations were spread across forms, spreadsheets and group chats.")),
+    process: doc(p("Interviewed coordinators of past events and designed a single registration flow.")),
+    build: doc(p("Next.js with server actions, a simple admin for coordinators and CSV export.")),
+    testing: doc(p("Load-tested the registration form and ran a dry-run with volunteers.")),
+    results: doc(p("Smooth registrations on launch day with zero lost entries.")),
+    metrics: [
+      { label: "Registrations", value: 300, suffix: "+" },
+      { label: "Events listed", value: 8 },
+    ],
+    status: "published",
+    isFeatured: true,
+    sortOrder: 2,
+    skills: ["Next.js", "TypeScript", "Tailwind CSS", "Event Management"],
+  },
+  {
+    title: "Client Operations Dashboard",
+    slug: "client-operations-dashboard",
+    summary: "An internal dashboard at Nexus Infotech for tracking client deliverables, SRS sign-offs and QA status.",
+    category: "Dashboard",
+    techStack: ["React", "TypeScript", "REST APIs"],
+    role: "Developer · Frontend + QA",
+    team: "Nexus Infotech team",
+    startDate: "2025-07-01",
+    coverImageUrl: img("project-4.svg"),
+    coverImageAlt: "Wireframe sketch of a dashboard with cards and charts",
+    content: doc(p("A single view of every client deliverable, from SRS draft to final QA sign-off.")),
+    problem: doc(p("Status lived in emails and spreadsheets, making it hard to see what was blocked.")),
+    process: doc(p("Wrote the SRS, then wireframed the main board with the project managers.")),
+    build: doc(p("React + TypeScript frontend consuming the company's REST APIs.")),
+    testing: doc(p("Designed test cases from the SRS and ran regression passes before each release.")),
+    results: doc(p("Status meetings got shorter and blockers became visible earlier.")),
+    metrics: [{ label: "Test cases written", value: 120, suffix: "+" }],
+    status: "published",
+    isFeatured: false,
+    sortOrder: 3,
+    skills: ["React", "TypeScript", "REST APIs", "SRS Documentation", "Test Case Design", "Manual Testing"],
+  },
+];
+
+type AchievementSeed = NewAchievement & { projects: string[] };
+
+export const achievementsSeed: AchievementSeed[] = [
+  {
+    title: "VBYLD 2027 — PPT Championship (State Level)",
+    slug: "vbyld-2027-ppt-championship",
+    date: "2026-11-15",
+    organizer: "Viksit Bharat Young Leaders Dialogue",
+    level: "state",
+    category: "Leadership",
+    description: "Leading a 3-member team at the state-level PPT Championship of the Viksit Bharat Young Leaders Dialogue 2027.",
+    content: doc(h(2, "The challenge"), p("Present a bold, researched idea for India's future in a tight time limit."), h(2, "My role"), p("Team lead — research direction, storyline and slide design.")),
+    coverImageUrl: img("photo-1.svg"),
+    coverImageAlt: "Sketch placeholder for the VBYLD championship",
+    certificateUrl: img("certificate.svg"),
+    status: "published",
+    isFeatured: true,
+    sortOrder: 0,
+    projects: [],
+  },
+  {
+    title: "National Startup Awards 6.0 — Applicant",
+    slug: "national-startup-awards-6",
+    date: "2026-06-30",
+    organizer: "Startup India",
+    level: "national",
+    category: "Startup",
+    description: "Applied with DSA Quest, a gamified, story-based DSA learning platform.",
+    content: doc(p("Submitted DSA Quest to the National Startup Awards 6.0 with a full pitch, traction notes and roadmap.")),
+    coverImageUrl: img("photo-2.svg"),
+    coverImageAlt: "Sketch placeholder for the National Startup Awards",
+    status: "published",
+    isFeatured: true,
+    sortOrder: 1,
+    projects: ["dsa-quest"],
+  },
+  {
+    title: "University-Selected Venture Idea",
+    slug: "university-selected-venture-idea",
+    date: "2026-02-20",
+    organizer: "University Innovation Cell",
+    level: "college",
+    category: "Startup",
+    description: "FoundFlow / Petal & Papers was selected by the university as a promising student venture.",
+    content: doc(p("Pitched the personalised gift platform and was selected for further incubation support.")),
+    coverImageUrl: img("photo-3.svg"),
+    coverImageAlt: "Sketch placeholder for the university selection",
+    certificateUrl: img("certificate.svg"),
+    status: "published",
+    isFeatured: true,
+    sortOrder: 2,
+    projects: ["petal-and-papers"],
+  },
+  {
+    title: "Synapse Tech Fest — Founder & Organizer",
+    slug: "synapse-founder-organizer",
+    date: "2025-02-28",
+    organizer: "SBR Govt. Women's College",
+    level: "college",
+    category: "Leadership",
+    description: "Initiated and organised Synapse, the college's tech fest.",
+    content: doc(p("Took Synapse from an idea to a full-day fest with competitions, talks and workshops.")),
+    coverImageUrl: img("photo-4.svg"),
+    coverImageAlt: "Sketch placeholder for Synapse tech fest",
+    status: "published",
+    isFeatured: false,
+    sortOrder: 3,
+    projects: ["synapse-fest-portal"],
+  },
+];
+
+export const experiencesSeed: NewExperience[] = [
+  {
+    company: "Nexus Infotech",
+    role: "Developer",
+    type: "part_time",
+    location: "India",
+    startDate: "2025-06-01",
+    isCurrent: true,
+    description: "Building client and internal projects end-to-end — from SRS documents to tested deliverables.",
+    responsibilities: [
+      "Write SRS documents and translate them into tasks",
+      "Design and build responsive frontends",
+      "Develop APIs and integrate databases",
+      "Plan and run QA before every delivery",
+    ],
+    tech: ["React", "Next.js", "TypeScript", "Node.js", "PostgreSQL"],
+    logoUrl: img("logo-nexus.svg"),
+    status: "published",
+    sortOrder: 0,
+  },
+  {
+    company: "Client projects (via Nexus Infotech)",
+    role: "Full-stack Developer & QA",
+    type: "client",
+    startDate: "2025-07-01",
+    isCurrent: true,
+    description: "Owned deliverables for client websites and dashboards, from wireframe to sign-off.",
+    responsibilities: ["Client requirement calls", "Wireframes and UI", "Implementation", "Test cases & UAT support"],
+    tech: ["React", "Tailwind CSS", "REST APIs"],
+    status: "published",
+    sortOrder: 1,
+  },
+];
+
+export const venturesSeed: NewVenture[] = [
+  {
+    name: "DSA Quest",
+    slug: "dsa-quest",
+    tagline: "Learn data structures & algorithms as a story you play.",
+    vision: "Make algorithmic thinking feel like an adventure for every student.",
+    problem: "DSA is taught as a list of problems; students lose motivation before they build intuition.",
+    solution: "A gamified, story-based platform where each topic is a world, each problem a quest and progress is visible.",
+    stage: "prototype",
+    milestones: [
+      { date: "2025-08", title: "First paper prototype", done: true },
+      { date: "2025-12", title: "Playable arrays world", done: true },
+      { date: "2026-06", title: "Applied to National Startup Awards 6.0", done: true },
+      { date: "2027-01", title: "Public beta", done: false },
+    ],
+    content: doc(p("DSA Quest started as a story I told a friend to explain binary search. It became a whole world.")),
+    coverImageUrl: img("venture-dsa.svg"),
+    coverImageAlt: "Sketch of the DSA Quest arrays island",
+    links: [],
+    status: "published",
+    isFeatured: true,
+    sortOrder: 0,
+  },
+  {
+    name: "FoundFlow / Petal & Papers",
+    slug: "foundflow-petal-and-papers",
+    tagline: "Personalised, hand-crafted gifts — designed by you.",
+    vision: "Make thoughtful, personal gifting effortless.",
+    problem: "Ordering custom gifts means long chats, unclear pricing and surprises on delivery.",
+    solution: "A guided gift builder with live previews, transparent pricing and a craft team behind it.",
+    stage: "validation",
+    milestones: [
+      { date: "2025-11", title: "Idea + first orders over chat", done: true },
+      { date: "2026-02", title: "Selected by the university", done: true },
+      { date: "2026-08", title: "Gift builder MVP", done: false },
+    ],
+    content: doc(p("FoundFlow is the company; Petal & Papers is its first brand.")),
+    coverImageUrl: img("venture-petal.svg"),
+    coverImageAlt: "Sketch of the Petal & Papers storefront",
+    links: [],
+    status: "published",
+    isFeatured: true,
+    sortOrder: 1,
+  },
+];
+
+export const eventsSeed: NewEventItem[] = [
+  {
+    name: "Synapse — College Tech Fest",
+    slug: "synapse",
+    role: "Initiator & Organizer",
+    date: "2025-02-28",
+    location: "SBR Govt. Women's College",
+    description: "Initiated and organised the college's tech fest: competitions, talks and workshops.",
+    content: doc(h(2, "From idea to fest"), p("I pitched the idea, formed the core team, found sponsors and coordinated volunteers."), quote("If you want a stage, build one.")),
+    coverImageUrl: img("photo-5.svg"),
+    coverImageAlt: "Sketch placeholder of the Synapse stage",
+    status: "published",
+    isFeatured: true,
+    sortOrder: 0,
+  },
+  {
+    name: "VBYLD 2027 — PPT Championship",
+    slug: "vbyld-2027",
+    role: "Team Lead (3 members)",
+    date: "2026-11-15",
+    location: "State level",
+    description: "Leading a 3-member team at the Viksit Bharat Young Leaders Dialogue 2027 PPT Championship.",
+    content: doc(p("Research, storyline and design — leading the team from topic to final presentation.")),
+    coverImageUrl: img("photo-6.svg"),
+    coverImageAlt: "Sketch placeholder for VBYLD presentation",
+    status: "published",
+    isFeatured: true,
+    sortOrder: 1,
+  },
+];
+
+export const galleryAlbumsSeed = [
+  { title: "Synapse 2025", slug: "synapse-2025", description: "Moments from our college tech fest.", photos: [5, 7, 8, 9] },
+  { title: "VBYLD Journey", slug: "vbyld-journey", description: "Research nights and practice runs.", photos: [6, 10] },
+  { title: "Behind the Build", slug: "behind-the-build", description: "Sketchbooks, whiteboards and late-night commits.", photos: [11, 12, 1, 2] },
+];
+
+export const documentsSeed = [
+  { title: "Synapse Organizer Certificate", category: "Certificate", issuedBy: "SBR Govt. Women's College", issuedDate: "2025-03-05" },
+  { title: "University Venture Selection", category: "Certificate", issuedBy: "University Innovation Cell", issuedDate: "2026-02-20" },
+  { title: "Sample Course Certificate", category: "Course", issuedBy: "Online platform", issuedDate: "2024-09-01" },
+];
+
+export const blogSeed = [
+  {
+    title: "Why I sketch before I code",
+    slug: "why-i-sketch-before-i-code",
+    excerpt: "A messy drawing saves me hours of rewriting. Here's my paper-first workflow.",
+    tags: ["design", "process"],
+    content: doc(
+      p("Every project I build starts in a cheap notebook. Not Figma, not VS Code — paper."),
+      h(2, "Paper is fast and forgiving"),
+      p("When an idea is still fragile, tools with pixels make it feel finished too early. Paper keeps it honest."),
+      h(2, "My workflow"),
+      ul(["Scribble the user's goal in one sentence", "Draw 3 ugly versions of the main screen", "Pick one, annotate edge cases", "Only then open the editor"]),
+    ),
+  },
+  {
+    title: "Teaching algorithms with stories",
+    slug: "teaching-algorithms-with-stories",
+    excerpt: "Binary search is a detective narrowing down suspects. Here's why stories make DSA stick.",
+    tags: ["dsa", "learning"],
+    content: doc(
+      p("When I explained binary search as a detective eliminating half the suspects every round, my friend never forgot it."),
+      h(2, "Stories give structure"),
+      p("A narrative creates hooks for memory — characters, stakes, and a satisfying ending."),
+    ),
+  },
+];
+
+export const testimonialsSeed = [
+  { name: "Sample Mentor", role: "Project Manager", company: "Replace in /admin", quote: "Srabani writes the clearest SRS documents on the team and then actually tests against them.", avatarUrl: img("avatar-1.svg") },
+  { name: "Sample Teammate", role: "Synapse Core Team", company: "Replace in /admin", quote: "She took Synapse from a group-chat idea to a real fest. Calm, organised and full of ideas.", avatarUrl: img("avatar-2.svg") },
+  { name: "Sample Client", role: "Founder", company: "Replace in /admin", quote: "From wireframe to launch she kept us in the loop — and the final product looked better than our brief.", avatarUrl: img("avatar-3.svg") },
+];
