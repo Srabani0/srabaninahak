@@ -172,6 +172,55 @@ production unless `ENABLE_LAB=true`, is `noindex` and never appears in the sitem
 9. **Check** — Lighthouse on `/`, `/projects` and a case study; test the contact form on a phone;
    share a project link in a chat app to confirm the OG image.
 
+## Docker (any server or container host)
+
+An alternative to Vercel: a small multi-stage image (Node 22 Alpine, Next.js standalone output,
+runs as the non-root `node` user, built-in health check). Needs Docker with BuildKit (default in
+Docker 23+) and, for `docker compose`, Compose 2.23+.
+
+**1. Runtime settings** — copy `.env.example` to `.env.production` and fill it in (same variables as
+Vercel, step 2 above). It is gitignored and excluded from the build context; it is only read when
+the container starts.
+
+**2. Build** — the build pre-renders pages from the database, so it needs `DATABASE_URL`. It's
+passed as a BuildKit *secret*, so it is never stored in the image:
+
+```bash
+export DATABASE_URL="postgresql://…"            # PowerShell: $env:DATABASE_URL="postgresql://…"
+docker build   --secret id=database_url,env=DATABASE_URL   --build-arg NEXT_PUBLIC_SITE_URL=https://your-domain.com   --build-arg NEXT_PUBLIC_TURNSTILE_SITE_KEY=…   -t srabani-portfolio .
+```
+
+`NEXT_PUBLIC_*` values are baked into the browser code at build time — rebuild after changing them.
+
+**3. Migrate, then run**
+
+```bash
+docker build --target migrator -t srabani-portfolio-migrate .
+docker run --rm --env-file .env.production srabani-portfolio-migrate      # once per release
+docker run -d --name portfolio -p 3000:3000 --env-file .env.production --restart unless-stopped srabani-portfolio
+```
+
+Or with Compose (reads `NEXT_PUBLIC_SITE_URL` / `DATABASE_URL` from your shell for the build):
+
+```bash
+docker compose build
+docker compose run --rm migrate
+docker compose up -d web
+```
+
+**Health checks:** `GET /api/health` (liveness, used by the image's `HEALTHCHECK`) and
+`GET /api/health?db=1` (also pings the database; 503 if it's unreachable) for load balancers.
+
+**Notes**
+- Put the container behind HTTPS (Caddy, Nginx, Traefik or your host's load balancer). The site
+  sends HSTS, so serve it over HTTPS only.
+- Behind a proxy, make sure it **sets** (overwrites) `X-Forwarded-For` with the real client IP — the
+  login and contact rate limits use it.
+- `/admin` sessions, uploads, email and WhatsApp work exactly as on Vercel; there is no local state
+  to back up apart from the database (Neon) and Cloudinary.
+- `next.config.ts` only switches to `output: "standalone"` when `NEXT_OUTPUT=standalone` (the
+  Dockerfile sets it), so Vercel deployments are unaffected.
+
 **Security notes:** admin routes are gated twice (edge JWT check + database check on every page
 and action), sessions are HTTP-only/SameSite=Lax and invalidated when the password changes, login
 and contact are rate-limited, uploads are signed server-side and limited to `portfolio/*` folders,

@@ -26,7 +26,8 @@ export default async function MessagesPage({ searchParams }: { searchParams: Sea
   if (filter === "inbox") conditions.push(or(eq(messages.status, "new"), eq(messages.status, "read"), eq(messages.status, "replied"))!);
   else if (filter !== "all") conditions.push(eq(messages.status, filter as Status));
   if (q) {
-    const like = `%${q.replace(/[\%_]/g, (c) => `\${c}`)}%`;
+    // Escape LIKE wildcards (and the escape char itself) so they match literally.
+    const like = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
     conditions.push(or(ilike(messages.name, like), ilike(messages.email, like), ilike(messages.subject, like), ilike(messages.message, like))!);
   }
   const where = conditions.length ? and(...conditions) : undefined;

@@ -1,0 +1,39 @@
+# Run the production image locally or on a VPS.
+#
+#   DATABASE_URL="postgresql://…" docker compose build     # needs DATABASE_URL in your shell (build secret)
+#   docker compose run --rm migrate                         # apply DB migrations (once per release)
+#   docker compose up -d web                                # start the site on http://localhost:3000
+#
+# Runtime settings are read from .env.production (copy .env.example and fill it in).
+
+services:
+  web:
+    build:
+      context: .
+      target: runner
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
+      secrets:
+        - database_url
+    image: srabani-portfolio:latest
+    env_file: .env.production
+    ports:
+      - "${PORT:-3000}:3000"
+    restart: unless-stopped
+    # Not read_only: Next.js writes regenerated pages and optimised images under /app/.next.
+    security_opt:
+      - no-new-privileges:true
+
+  migrate:
+    build:
+      context: .
+      target: migrator
+    image: srabani-portfolio-migrate:latest
+    env_file: .env.production
+    profiles: ["tools"]
+    restart: "no"
+
+secrets:
+  database_url:
+    environment: DATABASE_URL

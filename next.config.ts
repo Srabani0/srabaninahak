@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Self-contained server bundle (.next/standalone) for the Docker image. Vercel doesn't need it,
+  // so it is only switched on by the Dockerfile (NEXT_OUTPUT=standalone).
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   poweredByHeader: false,
   // OG image routes read brand fonts from disk; make sure they ship with the serverless functions.
   outputFileTracingIncludes: {
