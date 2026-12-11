@@ -142,7 +142,7 @@ export function ContactForm({ ownerWhatsapp, ownerWhatsappMessage }: { ownerWhat
               </div>
               <div>
                 <Label htmlFor="contact-email">Email</Label>
-                <Input type="email" autoComplete="email" inputMode="email" placeholder="you@example.com" {...field("email")} />
+                <Input type="email" autoComplete="email" inputMode="email" placeholder="you@yourmail.com" {...field("email")} />
                 <FieldError id="contact-email-error" message={errors.email?.message} />
               </div>
               <div className="sm:col-span-2">

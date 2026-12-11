@@ -22,6 +22,20 @@
       "when": 1796699450036,
       "tag": "0002_hero_photo",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797011746026,
+      "tag": "0003_case_study_outcomes",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797011796142,
+      "tag": "0004_achievement_university_level",
+      "breakpoints": true
     }
   ]
 }

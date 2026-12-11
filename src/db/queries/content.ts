@@ -3,6 +3,9 @@ import "server-only";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { cache } from "react";
 
+import { compareAchievements } from "@/lib/achievements";
+import { looksLikePlaceholder } from "@/lib/site-config";
+
 import { db } from "../client";
 import * as s from "../schema";
 
@@ -53,7 +56,7 @@ export const getProjectBySlug = cache(async (slug: string, preview = false) => {
       .orderBy(asc(s.skills.sortOrder)),
     getMedia("project", project.id),
     db
-      .select({ slug: s.achievements.slug, title: s.achievements.title, level: s.achievements.level })
+      .select({ slug: s.achievements.slug, title: s.achievements.title, level: s.achievements.level, outcome: s.achievements.outcome })
       .from(s.achievementProjects)
       .innerJoin(s.achievements, eq(s.achievementProjects.achievementId, s.achievements.id))
       .where(and(eq(s.achievementProjects.projectId, project.id), eq(s.achievements.status, "published"))),
@@ -67,12 +70,9 @@ export const getProjectBySlug = cache(async (slug: string, preview = false) => {
 
 /* ───────────── Achievements ───────────── */
 
+/** Wins first, then by level, then newest (see compareAchievements) — the same order everywhere. */
 export const getAchievements = cache(async () =>
-  db
-    .select()
-    .from(s.achievements)
-    .where(eq(s.achievements.status, "published"))
-    .orderBy(desc(s.achievements.date), asc(s.achievements.sortOrder)),
+  (await db.select().from(s.achievements).where(eq(s.achievements.status, "published"))).sort(compareAchievements),
 );
 
 export const getAchievementBySlug = cache(async (slug: string, preview = false) => {
@@ -236,10 +236,12 @@ export const getBlogPostBySlug = cache(async (slug: string, preview = false) => 
 
 /* ───────────── Testimonials ───────────── */
 
+/**
+ * Only published (approved) testimonials — and never seeded samples, even if one was published
+ * by mistake. Zero results hides the "kind words" section entirely.
+ */
 export const getTestimonials = cache(async () =>
-  db
-    .select()
-    .from(s.testimonials)
-    .where(eq(s.testimonials.status, "published"))
-    .orderBy(asc(s.testimonials.sortOrder)),
+  (await db.select().from(s.testimonials).where(eq(s.testimonials.status, "published")).orderBy(asc(s.testimonials.sortOrder))).filter(
+    (t) => t.quote.trim().length > 0 && !looksLikePlaceholder(t.name, t.role, t.company, t.quote) && !/^sample\b/i.test(t.name),
+  ),
 );

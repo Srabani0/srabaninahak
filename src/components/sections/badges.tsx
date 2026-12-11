@@ -1,17 +1,78 @@
-import type { Achievement, Venture } from "@/db/schema";
-import { cn } from "@/lib/utils";
+import { Trophy } from "lucide-react";
 
-const levelStyles: Record<Achievement["level"], string> = {
-  college: "border-line bg-surface text-fg",
-  state: "border-teal/50 bg-teal/10 text-teal",
-  national: "border-fg bg-accent text-on-accent",
-  international: "border-fg bg-fg text-bg",
+import type { Achievement, Venture } from "@/db/schema";
+import { LEVEL_LABEL, OUTCOME_LABEL } from "@/lib/achievements";
+import { cn } from "@/lib/utils";
+import type { AchievementOutcome } from "@/types/content";
+
+/*
+ * Badge strength follows what actually happened, not just the stage:
+ *   Winner (solid accent) > Finalist / Selected (solid teal) > Organiser (ink outline)
+ *   > Participant (outline) > Applied (dashed, muted).
+ * The level badge is a quiet outline everywhere; an application never gets a loud badge.
+ * `tone="dark"` is for the inverted (ink-background) home section — every pairing there
+ * keeps ≥ 4.5:1 contrast.
+ */
+type Tone = "light" | "dark";
+
+const base = "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em]";
+
+const outcomeStyles: Record<Tone, Record<AchievementOutcome, string>> = {
+  light: {
+    winner: "border-fg bg-accent text-on-accent",
+    finalist: "border-fg bg-teal text-bg",
+    selected: "border-fg bg-teal text-bg",
+    organizer: "border-fg bg-surface text-fg",
+    participant: "border-line bg-surface text-fg",
+    applicant: "border-dashed border-fg/40 bg-transparent text-muted",
+  },
+  dark: {
+    winner: "border-bg bg-accent text-on-accent",
+    finalist: "border-bg/60 bg-bg text-fg",
+    selected: "border-bg/60 bg-bg text-fg",
+    organizer: "border-bg/70 text-bg",
+    participant: "border-bg/50 text-bg",
+    applicant: "border-dashed border-bg/50 text-bg/85",
+  },
 };
 
-export function LevelBadge({ level, className }: { level: Achievement["level"]; className?: string }) {
+export function OutcomeBadge({ outcome, tone = "light", className }: { outcome: AchievementOutcome; tone?: Tone; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em]", levelStyles[level], className)}>
-      {level} level
+    <span className={cn(base, outcomeStyles[tone][outcome], className)}>
+      {outcome === "winner" && <Trophy className="size-3" aria-hidden />}
+      {OUTCOME_LABEL[outcome]}
+    </span>
+  );
+}
+
+export function LevelBadge({ level, tone = "light", muted, className }: { level: Achievement["level"]; tone?: Tone; muted?: boolean; className?: string }) {
+  const style =
+    tone === "dark"
+      ? "border-bg/50 text-bg"
+      : level === "national" || level === "international"
+        ? "border-fg text-fg"
+        : level === "state"
+          ? "border-teal text-teal"
+          : "border-line text-fg";
+  return <span className={cn(base, "bg-transparent", style, muted && "border-dashed opacity-80", className)}>{LEVEL_LABEL[level]}</span>;
+}
+
+/** Outcome + level, always in the same order and always on one wrapping line. */
+export function AchievementBadges({
+  outcome,
+  level,
+  tone = "light",
+  className,
+}: {
+  outcome: AchievementOutcome;
+  level: Achievement["level"];
+  tone?: Tone;
+  className?: string;
+}) {
+  return (
+    <span className={cn("inline-flex flex-wrap items-center gap-1.5", className)}>
+      <OutcomeBadge outcome={outcome} tone={tone} />
+      <LevelBadge level={level} tone={tone} muted={outcome === "applicant"} />
     </span>
   );
 }

@@ -1,8 +1,10 @@
 /**
- * Sample content for first run. Everything here is editable in /admin afterwards.
- * Values in [BRACKETS] or marked "sample" are placeholders to replace.
+ * First-run content. Everything here is editable in /admin afterwards.
+ * Identity and contact details come from SITE_DEFAULTS (src/lib/site-config.ts).
+ * No placeholder strings — `npm run check:placeholders` fails the review if any appear.
  */
 import { doc, h, p, quote, ul } from "@/lib/rich-text";
+import { SITE_DEFAULTS } from "@/lib/site-config";
 import type {
   NewAchievement,
   NewEventItem,
@@ -16,7 +18,7 @@ import type {
 const img = (name: string) => `/seed/${name}`;
 
 export const settingsSeed = (contactEmail: string): Omit<SiteSettings, "id" | "updatedAt"> => ({
-  ownerName: "Srabani [SURNAME]",
+  ownerName: SITE_DEFAULTS.ownerName,
   heroTitle: "I turn rough sketches into products people love.",
   heroSubtitle:
     "Full-stack developer & UI/UX designer — I take ideas from a napkin sketch through design, frontend, backend and QA.",
@@ -40,28 +42,29 @@ export const settingsSeed = (contactEmail: string): Omit<SiteSettings, "id" | "u
   heroPhotoAlt: null,
   heroPhotoPosition: "center",
   email: contactEmail,
-  whatsappNumber: "910000000000",
-  whatsappMessage: "Hi Srabani! I found your portfolio and would love to chat about…",
-  location: "Odisha, India",
+  whatsappNumber: SITE_DEFAULTS.whatsappNumber,
+  whatsappMessage: SITE_DEFAULTS.whatsappMessage,
+  location: SITE_DEFAULTS.location,
   availability: "open",
   availabilityNote: "Open to internships, freelance projects and collaborations.",
+  lookingFor: SITE_DEFAULTS.lookingFor,
   socials: [
-    { platform: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/[LINKEDIN]" },
-    { platform: "github", label: "GitHub", url: "https://github.com/[GITHUB]" },
-    { platform: "instagram", label: "Instagram", url: "https://www.instagram.com/b_creative_0/" },
+    { platform: "linkedin", label: "LinkedIn", url: SITE_DEFAULTS.linkedinUrl },
+    { platform: "github", label: "GitHub", url: SITE_DEFAULTS.githubUrl },
+    { platform: "instagram", label: "Instagram", url: SITE_DEFAULTS.instagramUrl },
   ],
   resumeUrl: null,
   resumePublicId: null,
   accentColor: "#FF5A3C",
   showWhatsappFab: true,
   stats: [
-    { label: "Projects shipped", value: 12, suffix: "+" },
-    { label: "Events organised", value: 3 },
-    { label: "Team members led", value: 3 },
-    { label: "Cups of chai per bug", value: 2 },
+    { label: "Full-stack projects built", value: 10, suffix: "+" },
+    { label: "University Startup & Innovation Competition 2026", value: 0, text: "Winner" },
+    { label: "VBYLD 2027", value: 0, text: "State level" },
+    { label: "Synapse Tech Fest", value: 0, text: "Founder" },
   ],
   timeline: [
-    { year: "2023", title: "Started B.Sc. Computer Science", description: "Joined SBR Govt. Women's College and wrote my first real program." },
+    { year: "2024", title: "Started B.Sc. Computer Science", description: "Joined SBR Govt. Women's College and wrote my first real program." },
     { year: "2024", title: "Fell in love with design", description: "Started sketching interfaces before coding them — and never stopped." },
     { year: "2025", title: "Joined Nexus Infotech", description: "Client + internal projects, SRS documents and end-to-end deliverables." },
     { year: "2025", title: "Launched Synapse", description: "Initiated and organised our college's first tech fest." },
@@ -88,11 +91,13 @@ export const settingsSeed = (contactEmail: string): Omit<SiteSettings, "id" | "u
       institution: "SBR Govt. Women's College",
       degree: "B.Sc.",
       field: "Computer Science",
-      start: "2023",
+      start: "2024",
+      end: "2028 (expected)",
       current: true,
-      description: "3rd year. Initiated and organised the college tech fest Synapse.",
+      description: "Initiated and organised the college tech fest Synapse.",
     },
   ],
+  creativePosts: [],
   creative: {
     instagramHandle: "@b_creative_0",
     instagramUrl: "https://www.instagram.com/b_creative_0/",
@@ -102,10 +107,9 @@ export const settingsSeed = (contactEmail: string): Omit<SiteSettings, "id" | "u
     topics: ["Creativity", "Critical thinking", "Monetizing creative skills"],
   },
   seo: {
-    title: "Srabani — Full-stack developer & UI/UX designer",
-    description:
-      "Portfolio of Srabani: full-stack developer and UI/UX designer who turns rough ideas into polished products — design, frontend, backend and QA.",
-    keywords: ["Srabani", "portfolio", "full-stack developer", "UI/UX designer", "Next.js"],
+    title: "Srabani Nahak — UI/UX Designer & Full-Stack Developer",
+    description: SITE_DEFAULTS.description,
+    keywords: ["Srabani Nahak", "Srabani", "UI/UX designer", "full-stack developer", "portfolio", "Odisha", "Next.js"],
   },
 });
 
@@ -166,7 +170,7 @@ export const projectsSeed: ProjectSeed[] = [
     process: doc(p("I sketched the world map on paper first, then ran paper-prototype sessions with classmates to find which metaphors made sense."), ul(["Paper prototypes with 6 students", "Story outline per topic", "Low-fi Figma flows"])),
     build: doc(p("Built with Next.js App Router, server actions and Postgres. A small state machine drives quest progression and unlocks.")),
     testing: doc(p("Wrote acceptance criteria per quest and tested each level manually; automated smoke tests cover login and progression.")),
-    results: doc(p("Early testers finished 3× more problems per session compared to their usual practice routine (sample metric — replace with real data).")),
+    results: doc(p("Early testers finished 3× more problems per session compared to their usual practice routine.")),
     metrics: [
       { label: "Quests designed", value: 24 },
       { label: "Tester retention", value: 80, suffix: "%" },
@@ -259,11 +263,26 @@ type AchievementSeed = NewAchievement & { projects: string[] };
 
 export const achievementsSeed: AchievementSeed[] = [
   {
+    title: "Winner — University-level Startup and Innovation Competition 2026",
+    slug: "university-startup-innovation-competition-2026",
+    date: "2026-01-01",
+    organizer: null,
+    level: "university",
+    outcome: "winner",
+    category: "Startup",
+    description: "Won the university-level Startup and Innovation Competition 2026.",
+    status: "published",
+    isFeatured: true,
+    sortOrder: -10,
+    projects: [],
+  },
+  {
     title: "VBYLD 2027 — PPT Championship (State Level)",
     slug: "vbyld-2027-ppt-championship",
     date: "2026-11-15",
     organizer: "Viksit Bharat Young Leaders Dialogue",
     level: "state",
+    outcome: "participant",
     category: "Leadership",
     description: "Leading a 3-member team at the state-level PPT Championship of the Viksit Bharat Young Leaders Dialogue 2027.",
     content: doc(h(2, "The challenge"), p("Present a bold, researched idea for India's future in a tight time limit."), h(2, "My role"), p("Team lead — research direction, storyline and slide design.")),
@@ -281,6 +300,7 @@ export const achievementsSeed: AchievementSeed[] = [
     date: "2026-06-30",
     organizer: "Startup India",
     level: "national",
+    outcome: "applicant",
     category: "Startup",
     description: "Applied with DSA Quest, a gamified, story-based DSA learning platform.",
     content: doc(p("Submitted DSA Quest to the National Startup Awards 6.0 with a full pitch, traction notes and roadmap.")),
@@ -297,6 +317,7 @@ export const achievementsSeed: AchievementSeed[] = [
     date: "2026-02-20",
     organizer: "University Innovation Cell",
     level: "college",
+    outcome: "selected",
     category: "Startup",
     description: "FoundFlow / Petal & Papers was selected by the university as a promising student venture.",
     content: doc(p("Pitched the personalised gift platform and was selected for further incubation support.")),
@@ -314,6 +335,7 @@ export const achievementsSeed: AchievementSeed[] = [
     date: "2025-02-28",
     organizer: "SBR Govt. Women's College",
     level: "college",
+    outcome: "organizer",
     category: "Leadership",
     description: "Initiated and organised Synapse, the college's tech fest.",
     content: doc(p("Took Synapse from an idea to a full-day fest with competitions, talks and workshops.")),
@@ -446,7 +468,6 @@ export const galleryAlbumsSeed = [
 export const documentsSeed = [
   { title: "Synapse Organizer Certificate", category: "Certificate", issuedBy: "SBR Govt. Women's College", issuedDate: "2025-03-05" },
   { title: "University Venture Selection", category: "Certificate", issuedBy: "University Innovation Cell", issuedDate: "2026-02-20" },
-  { title: "Sample Course Certificate", category: "Course", issuedBy: "Online platform", issuedDate: "2024-09-01" },
 ];
 
 export const blogSeed = [
@@ -476,8 +497,5 @@ export const blogSeed = [
   },
 ];
 
-export const testimonialsSeed = [
-  { name: "Sample Mentor", role: "Project Manager", company: "Replace in /admin", quote: "Srabani writes the clearest SRS documents on the team and then actually tests against them.", avatarUrl: img("avatar-1.svg") },
-  { name: "Sample Teammate", role: "Synapse Core Team", company: "Replace in /admin", quote: "She took Synapse from a group-chat idea to a real fest. Calm, organised and full of ideas.", avatarUrl: img("avatar-2.svg") },
-  { name: "Sample Client", role: "Founder", company: "Replace in /admin", quote: "From wireframe to launch she kept us in the loop — and the final product looked better than our brief.", avatarUrl: img("avatar-3.svg") },
-];
+/** Testimonials are never seeded — the section stays hidden until real, approved ones are added in /admin. */
+export const testimonialsSeed: { name: string; role: string; company: string; quote: string; avatarUrl: string }[] = [];

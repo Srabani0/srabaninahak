@@ -1,3 +1,5 @@
+import { Analytics } from "@vercel/analytics/next";
+
 import { CustomCursor } from "@/components/animations/custom-cursor";
 import { ExperienceProvider } from "@/components/animations/experience-provider";
 import { InkTransition } from "@/components/animations/ink-transition";
@@ -38,6 +40,8 @@ export default async function PublicLayout({ children }: { children: React.React
       <SoundEffects />
       <EasterEggs />
       <PageViewTracker />
+      {/* Vercel Web Analytics (cookieless; public pages only, never /admin). */}
+      <Analytics />
     </ExperienceProvider>
   );
 }

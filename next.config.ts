@@ -18,6 +18,26 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: { bodySizeLimit: "2mb" },
   },
+  /**
+   * Custom-domain switch: once NEXT_PUBLIC_SITE_URL points at your own domain (e.g. https://srabaninahak.in),
+   * visits to the old *.vercel.app address are permanently redirected there (same path).
+   * Hosts to redirect come from REDIRECT_FROM_HOSTS (comma-separated), default srabaninahak.vercel.app.
+   */
+  async redirects() {
+    const target = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "");
+    if (!target || !/^https:\/\//.test(target)) return [];
+    const targetHost = new URL(target).host;
+    const from = (process.env.REDIRECT_FROM_HOSTS ?? "srabaninahak.vercel.app")
+      .split(",")
+      .map((h) => h.trim())
+      .filter((h) => h && h !== targetHost);
+    return from.map((host) => ({
+      source: "/:path*",
+      has: [{ type: "host" as const, value: host }],
+      destination: `${target}/:path*`,
+      permanent: true,
+    }));
+  },
   async headers() {
     return [
       {

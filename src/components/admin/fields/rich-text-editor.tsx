@@ -268,7 +268,7 @@ function LinkDialog({ editor, open, onClose }: { editor: Editor; open: boolean; 
           }}
         >
           <Label htmlFor="rte-link">URL</Label>
-          <Input id="rte-link" data-autofocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com" aria-invalid={error ? true : undefined} />
+          <Input id="rte-link" data-autofocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" aria-invalid={error ? true : undefined} />
           {error && <p className="mt-1.5 text-sm text-[#b3301a]">{error}</p>}
           <p className="mt-2 text-xs text-muted">Leave empty and apply to remove the link.</p>
           <div className="mt-6 flex justify-end gap-3">

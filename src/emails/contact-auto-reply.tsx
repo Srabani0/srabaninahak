@@ -62,8 +62,8 @@ ContactAutoReplyEmail.PreviewProps = {
   firstName: "Ananya",
   ownerName: "Srabani",
   preferWhatsapp: false,
-  siteUrl: "http://localhost:3000",
-  whatsappUrl: "https://wa.me/910000000000",
+  siteUrl: "https://srabaninahak.vercel.app",
+  whatsappUrl: "https://wa.me/918488082783",
   accent: "#FF5A3C",
 } satisfies ContactAutoReplyProps;
 

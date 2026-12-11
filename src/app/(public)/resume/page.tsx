@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Magnetic } from "@/components/animations/magnetic";
-import { LevelBadge } from "@/components/sections/badges";
+import { AchievementBadges } from "@/components/sections/badges";
 import { buttonVariants } from "@/components/ui/button";
 import { PrintButton } from "@/components/ui/print-button";
 import { getAchievements, getExperiences, getFeaturedProjects, getSkillsWithProjects } from "@/db/queries/content";
@@ -116,7 +116,7 @@ export default async function ResumePage() {
             {achievements.map((a) => (
               <li key={a.slug} className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="font-semibold">{a.title}</span>
-                <LevelBadge level={a.level} />
+                <AchievementBadges outcome={a.outcome} level={a.level} />
                 <span className="font-mono text-xs text-muted">{formatMonthYear(a.date)}</span>
               </li>
             ))}

@@ -17,6 +17,7 @@ import { count, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/neon-http";
 
 import { readingMinutes } from "@/lib/rich-text";
+import { SITE_DEFAULTS } from "@/lib/site-config";
 import * as schema from "./schema";
 import {
   achievementsSeed,
@@ -81,7 +82,7 @@ async function wipeContent() {
 }
 
 async function seedContent() {
-  const contactEmail = process.env.CONTACT_TO_EMAIL || "[EMAIL]@example.com";
+  const contactEmail = SITE_DEFAULTS.email;
 
   await db
     .insert(schema.siteSettings)
@@ -164,9 +165,6 @@ async function seedContent() {
   attach("event", eventRows.find((e) => e.slug === "synapse")?.id, [5, 7, 8], "Synapse");
   attach("venture", ventureRows.find((v) => v.slug === "dsa-quest")?.id, [9, 10], "DSA Quest venture");
   attach("achievement", achievementRows.find((a) => a.slug === "vbyld-2027-ppt-championship")?.id, [6, 10], "VBYLD");
-  [1, 2, 3, 4].forEach((n, j) =>
-    mediaRows.push({ url: `/seed/photo-${n + 4}.svg`, altText: `Be Creative post placeholder ${j + 1}`, format: "svg", entityType: "creative", sortOrder: j }),
-  );
   await db.insert(schema.media).values(mediaRows);
 
   await db.insert(schema.documents).values(
@@ -186,9 +184,11 @@ async function seedContent() {
     })),
   );
 
-  await db
-    .insert(schema.testimonials)
-    .values(testimonialsSeed.map((t, i) => ({ ...t, status: "published" as const, isFeatured: true, sortOrder: i })));
+  if (testimonialsSeed.length) {
+    await db
+      .insert(schema.testimonials)
+      .values(testimonialsSeed.map((t, i) => ({ ...t, status: "published" as const, isFeatured: true, sortOrder: i })));
+  }
 
   console.log(
     `🌱 Seeded: ${projectRows.length} projects, ${achievementRows.length} achievements, ${skillRows.length} skills, ` +
@@ -200,7 +200,7 @@ async function seedContent() {
 async function backfillSettings() {
   const [row] = await db.select({ education: schema.siteSettings.education }).from(schema.siteSettings).limit(1);
   if (row && row.education.length === 0) {
-    const defaults = settingsSeed(process.env.CONTACT_TO_EMAIL || "[EMAIL]@example.com");
+    const defaults = settingsSeed(SITE_DEFAULTS.email);
     await db.update(schema.siteSettings).set({ education: defaults.education }).where(eq(schema.siteSettings.id, 1));
     console.log("🧩 Backfilled settings.education");
   }

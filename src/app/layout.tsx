@@ -4,6 +4,7 @@ import { Caveat, Inter, JetBrains_Mono, Syne } from "next/font/google";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { getSiteSettings } from "@/db/queries/settings";
 import { siteUrl } from "@/lib/site";
+import { SITE_DEFAULTS } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
@@ -22,15 +23,20 @@ const motionBootScript = `(function(){try{var d=document.documentElement,m=local
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
-  const title = settings?.seo.title || "Srabani — Portfolio";
-  const description = settings?.seo.description || "Full-stack developer & UI/UX designer.";
+  const name = settings?.ownerName || SITE_DEFAULTS.ownerName;
+  const title = settings?.seo.title || `${name} — UI/UX Designer & Full-Stack Developer`;
+  const description = settings?.seo.description || SITE_DEFAULTS.description;
   return {
     metadataBase: new URL(siteUrl),
-    title: { default: title, template: `%s · ${settings?.ownerName?.split(" ")[0] ?? "Srabani"}` },
+    title: { default: title, template: `%s · ${name}` },
     description,
+    applicationName: name,
+    authors: [{ name, url: siteUrl }],
+    creator: name,
     keywords: settings?.seo.keywords,
-    openGraph: { type: "website", siteName: title, title, description, url: siteUrl },
+    openGraph: { type: "website", locale: "en_IN", siteName: name, title, description, url: siteUrl },
     twitter: { card: "summary_large_image", title, description },
+    robots: { index: true, follow: true },
   };
 }
 

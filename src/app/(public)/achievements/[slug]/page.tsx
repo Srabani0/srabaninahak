@@ -11,11 +11,12 @@ import { ViewDocumentButton } from "@/components/content/document-viewer";
 import { toGalleryItems } from "@/components/content/gallery-items";
 import { MediaGallery } from "@/components/content/media-gallery";
 import { RichText } from "@/components/content/rich-text";
-import { LevelBadge } from "@/components/sections/badges";
+import { AchievementBadges } from "@/components/sections/badges";
 import { ProjectCard } from "@/components/sections/project-card";
 import { BackLink } from "@/components/ui/back-link";
 import { SmartImage } from "@/components/ui/smart-image";
 import { getAchievementBySlug, getAchievements } from "@/db/queries/content";
+import { OUTCOME_LABEL } from "@/lib/achievements";
 import { formatDate } from "@/lib/utils";
 
 export const revalidate = 3600;
@@ -40,6 +41,7 @@ export default async function AchievementPage({ params }: Params) {
 
   const facts = [
     { label: "Date", value: formatDate(a.date) },
+    { label: "Result", value: OUTCOME_LABEL[a.outcome] },
     { label: "Organizer", value: a.organizer },
     { label: "Category", value: a.category },
   ].filter((f): f is { label: string; value: string } => Boolean(f.value));
@@ -51,7 +53,7 @@ export default async function AchievementPage({ params }: Params) {
         <div className="container-page pb-14 pt-12 sm:pt-16">
           <BackLink href="/achievements" label="All achievements" />
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <LevelBadge level={a.level} />
+            <AchievementBadges outcome={a.outcome} level={a.level} />
             <span className="font-hand text-2xl text-accent-ink">a star in the sky</span>
           </div>
           <SplitText as="h1" immediate text={a.title} className="mt-3 block max-w-5xl text-display-lg font-bold" />

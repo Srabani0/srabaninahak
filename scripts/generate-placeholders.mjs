@@ -62,13 +62,16 @@ function scribbleFill(r, x, y, w, h, stroke) {
   return `<path d="${d}" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>`;
 }
 
+/** XML-escape text content (an unescaped "&" makes the whole SVG fail to render). */
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
 function frame(w, h, body, label, accent) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
 <defs><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="${INK}" opacity="0.13"/></pattern></defs>
 <rect width="${w}" height="${h}" fill="${PAPER}"/>
 <rect width="${w}" height="${h}" fill="url(#dots)"/>
 ${body}
-<text x="${w - 28}" y="${h - 28}" text-anchor="end" font-family="Caveat, 'Segoe Print', 'Comic Sans MS', cursive" font-size="${Math.round(h / 16)}" fill="${accent}">${label}</text>
+<text x="${w - 28}" y="${h - 28}" text-anchor="end" font-family="Caveat, 'Segoe Print', 'Comic Sans MS', cursive" font-size="${Math.round(h / 16)}" fill="${accent}">${esc(label)}</text>
 </svg>`;
 }
 

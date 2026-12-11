@@ -68,15 +68,15 @@ export function ContactNotificationEmail(p: ContactNotificationProps) {
 
 ContactNotificationEmail.PreviewProps = {
   name: "Ananya Rao",
-  email: "ananya@example.com",
+  email: "ananya.visitor@gmail.com",
   phone: "+91 90000 00000",
   subject: "Internship opportunity",
   message: "Hi Srabani!\n\nWe loved your FoundFlow case study and would like to chat about a design internship.",
   preferWhatsapp: true,
   receivedAt: "7 Dec 2026, 10:42",
-  inboxUrl: "http://localhost:3000/admin/messages",
-  replyMailto: "mailto:ananya@example.com",
-  whatsappUrl: "https://wa.me/910000000000",
+  inboxUrl: "https://srabaninahak.vercel.app/admin/messages",
+  replyMailto: "mailto:ananya.visitor@gmail.com",
+  whatsappUrl: "https://wa.me/918488082783",
   accent: "#FF5A3C",
 } satisfies ContactNotificationProps;
 

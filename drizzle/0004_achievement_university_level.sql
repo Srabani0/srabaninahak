@@ -1,0 +1,1 @@
+ALTER TYPE "public"."achievement_level" ADD VALUE 'university' BEFORE 'state';

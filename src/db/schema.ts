@@ -18,7 +18,12 @@ import {
 } from "drizzle-orm/pg-core";
 
 import type {
+  AchievementOutcome,
   Availability,
+  CreativePost,
+  DesignColor,
+  DesignShot,
+  ProcessStage,
   HeroPhotoPosition,
   CreativeBlock,
   EducationItem,
@@ -39,6 +44,7 @@ import type {
 export const contentStatus = pgEnum("content_status", ["draft", "published"]);
 export const achievementLevel = pgEnum("achievement_level", [
   "college",
+  "university",
   "state",
   "national",
   "international",
@@ -159,6 +165,18 @@ export const projects = pgTable(
     testing: richText("testing"),
     results: richText("results"),
     metrics: jsonb("metrics").$type<Metric[]>().notNull().default([]),
+    /** Case-study extras (all optional; empty sections are hidden). */
+    clientContext: text("client_context"),
+    features: text("features").array().notNull().default(sql`'{}'::text[]`),
+    processStages: jsonb("process_stages").$type<ProcessStage[]>().notNull().default([]),
+    designColors: jsonb("design_colors").$type<DesignColor[]>().notNull().default([]),
+    designFonts: text("design_fonts").array().notNull().default(sql`'{}'::text[]`),
+    designComponents: text("design_components").array().notNull().default(sql`'{}'::text[]`),
+    designShots: jsonb("design_shots").$type<DesignShot[]>().notNull().default([]),
+    testCases: integer("test_cases"),
+    bugsFound: integer("bugs_found"),
+    srsUrl: text("srs_url"),
+    learnings: richText("learnings"),
     ...publishing(),
     ...timestamps(),
   },
@@ -179,6 +197,8 @@ export const achievements = pgTable(
     date: date("date").notNull(),
     organizer: varchar("organizer", { length: 200 }),
     level: achievementLevel("level").notNull().default("college"),
+    /** What actually happened — drives badge strength and ordering (wins first). */
+    outcome: varchar("outcome", { length: 16 }).$type<AchievementOutcome>().notNull().default("participant"),
     category: varchar("category", { length: 80 }).notNull().default("Competition"),
     description: text("description").notNull().default(""),
     content: richText("content"),
@@ -425,6 +445,8 @@ export const testimonials = pgTable(
     quote: text("quote").notNull(),
     avatarUrl: text("avatar_url"),
     avatarPublicId: text("avatar_public_id"),
+    /** Optional public profile so visitors can verify the person. */
+    linkedinUrl: text("linkedin_url"),
     ...publishing(),
     ...timestamps(),
   },
@@ -483,6 +505,8 @@ export const siteSettings = pgTable(
       .notNull()
       .default("open"),
     availabilityNote: text("availability_note").notNull().default(""),
+    /** "What I'm looking for" line in the hero and recruiter summary. */
+    lookingFor: text("looking_for").notNull().default(""),
     socials: jsonb("socials").$type<SocialLink[]>().notNull().default([]),
     resumeUrl: text("resume_url"),
     resumePublicId: text("resume_public_id"),
@@ -495,6 +519,8 @@ export const siteSettings = pgTable(
     whatIDo: jsonb("what_i_do").$type<WhatIDoItem[]>().notNull().default([]),
     education: jsonb("education").$type<EducationItem[]>().notNull().default([]),
     creative: jsonb("creative").$type<CreativeBlock | null>(),
+    /** Curated Instagram posts (image + link) on /creative. */
+    creativePosts: jsonb("creative_posts").$type<CreativePost[]>().notNull().default([]),
     seo: jsonb("seo").$type<SeoSettings>().notNull().default({ title: "", description: "", keywords: [] }),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()

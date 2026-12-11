@@ -15,7 +15,7 @@ import { SocialIcon } from "@/components/layout/social-icon";
 import { toGalleryItems } from "@/components/content/gallery-items";
 import { MediaGallery } from "@/components/content/media-gallery";
 import { RichText } from "@/components/content/rich-text";
-import { LevelBadge } from "@/components/sections/badges";
+import { AchievementBadges } from "@/components/sections/badges";
 import { BackLink } from "@/components/ui/back-link";
 import { buttonVariants } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -186,7 +186,7 @@ export default async function ProjectPage({ params }: Params) {
                 {achievements.map((a) => (
                   <li key={a.slug}>
                     <Link href={`/achievements/${a.slug}`} className="group flex flex-wrap items-center gap-3 font-semibold hover:text-accent-ink">
-                      {a.title} <LevelBadge level={a.level} />
+                      {a.title} <AchievementBadges outcome={a.outcome} level={a.level} />
                     </Link>
                   </li>
                 ))}

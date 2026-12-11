@@ -1,4 +1,24 @@
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+/** Production address used when nothing else is configured. Switch domains with NEXT_PUBLIC_SITE_URL. */
+export const DEFAULT_SITE_URL = "https://srabaninahak.vercel.app";
+
+/**
+ * Absolute base URL for canonicals, Open Graph, the sitemap and robots.txt.
+ * Order: NEXT_PUBLIC_SITE_URL → Vercel's production domain → DEFAULT_SITE_URL.
+ * A localhost value is ignored on Vercel, so a copied .env can never leak "localhost" into
+ * production metadata again. Local `next dev` without the variable uses localhost.
+ */
+function resolveSiteUrl(): string {
+  const onVercel = Boolean(process.env.VERCEL);
+  const isLocal = (u: string) => /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?/i.test(u);
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (explicit && !(onVercel && isLocal(explicit))) return explicit;
+  const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercelProd) return `https://${vercelProd.replace(/^https?:\/\//, "")}`;
+  if (process.env.NODE_ENV === "development") return "http://localhost:3000";
+  return DEFAULT_SITE_URL;
+}
+
+export const siteUrl = resolveSiteUrl().replace(/\/$/, "");
 
 /** Primary navigation (public). Admin is intentionally never linked. */
 export const mainNav = [
@@ -35,3 +55,8 @@ export const TAGS = {
   testimonials: "testimonials",
   media: "media",
 } as const;
+
+/** Where every "Resume" button points: the uploaded PDF (via /resume.pdf) or the web résumé. */
+export function resumeHref(resumeUrl: string | null | undefined): string {
+  return resumeUrl ? "/resume.pdf" : "/resume";
+}

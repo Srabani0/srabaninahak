@@ -64,6 +64,11 @@ export interface Stat {
   label: string;
   /** Can have up to 2 decimals (e.g. 4.8); the counter shows the same precision. */
   value: number;
+  /**
+   * Optional text shown instead of the number (e.g. "Winner", "State level").
+   * Text stats are not animated.
+   */
+  text?: string;
   /** Shown before the number, e.g. "₹" or "#". */
   prefix?: string;
   suffix?: string;
@@ -122,4 +127,51 @@ export interface EducationItem {
   end?: string; // "2026" — omit when current
   current?: boolean;
   description?: string;
+}
+
+/** An image stored inside a JSON column (repeaters). */
+export interface ImageRef {
+  url: string;
+  publicId: string | null;
+  alt: string;
+}
+
+/** Sketch → wireframe → UI design → build → test. */
+export const PROCESS_STAGES = ["sketch", "wireframe", "ui", "build", "test"] as const;
+export type ProcessStageKey = (typeof PROCESS_STAGES)[number];
+export const PROCESS_STAGE_LABELS: Record<ProcessStageKey, string> = {
+  sketch: "Sketch",
+  wireframe: "Wireframe",
+  ui: "UI design",
+  build: "Build",
+  test: "Test",
+};
+
+export interface ProcessStage {
+  stage: ProcessStageKey;
+  title?: string;
+  description?: string;
+  image?: ImageRef;
+}
+
+export interface DesignColor {
+  name: string;
+  hex: string;
+}
+
+export type DesignShotKind = "figma" | "before" | "after" | "component" | "other";
+export interface DesignShot {
+  kind: DesignShotKind;
+  caption?: string;
+  image?: ImageRef;
+}
+
+/** Winner > Finalist/Selected > Organiser > Participant > Applicant. */
+export const ACHIEVEMENT_OUTCOMES = ["winner", "finalist", "selected", "organizer", "participant", "applicant"] as const;
+export type AchievementOutcome = (typeof ACHIEVEMENT_OUTCOMES)[number];
+
+export interface CreativePost {
+  image?: ImageRef;
+  url?: string;
+  caption?: string;
 }
