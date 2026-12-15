@@ -18,7 +18,7 @@ export default async function StatsPage() {
 
   return (
     <StatsForm
-      initial={(row?.stats ?? []).map((s) => ({ label: s.label, value: s.value, prefix: s.prefix ?? "", suffix: s.suffix ?? "" }))}
+      initial={(row?.stats ?? []).map((s) => ({ label: s.label, value: s.value, text: s.text ?? "", prefix: s.prefix ?? "", suffix: s.suffix ?? "" }))}
       updatedAt={row?.updatedAt.toISOString() ?? null}
     />
   );

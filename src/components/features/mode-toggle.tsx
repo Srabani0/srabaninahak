@@ -11,18 +11,17 @@ const MODES: { value: ExperienceMode; label: string; hint: string; Icon: typeof 
 ];
 
 /** Explorer ↔ Recruiter segmented switch (persisted by ExperienceProvider). */
-export function ModeToggle({ compact = false, className }: { compact?: boolean; className?: string }) {
+export function ModeToggle({ className, labelClassName }: { className?: string; labelClassName?: string }) {
   const { mode, setMode, hydrated } = useExperience();
   return (
-    <div role="radiogroup" aria-label="Viewing mode" className={cn("relative flex rounded-full border-2 border-fg bg-surface p-0.5", className)}>
+    <div role="group" aria-label="Viewing mode" className={cn("relative flex rounded-full border-2 border-fg bg-surface p-0.5", className)}>
       {MODES.map(({ value, label, hint, Icon }) => {
         const active = hydrated && mode === value;
         return (
           <button
             key={value}
             type="button"
-            role="radio"
-            aria-checked={active}
+            aria-pressed={active}
             title={hint}
             onClick={() => setMode(value)}
             className={cn(
@@ -31,7 +30,7 @@ export function ModeToggle({ compact = false, className }: { compact?: boolean; 
             )}
           >
             <Icon className="size-3.5" aria-hidden />
-            <span className={cn(compact && "sr-only")}>{label}</span>
+            <span className={labelClassName}>{label}</span>
           </button>
         );
       })}

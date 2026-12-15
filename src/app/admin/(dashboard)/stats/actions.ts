@@ -23,9 +23,10 @@ export async function saveStatsAction(input: unknown): Promise<ActionResult> {
   }
 
   // Drop empty optional parts so the stored JSON stays clean.
-  const stats = parsed.data.stats.map(({ label, value, prefix, suffix }) => ({
+  const stats = parsed.data.stats.map(({ label, value, text, prefix, suffix }) => ({
     label,
     value,
+    ...(text ? { text } : {}),
     ...(prefix ? { prefix } : {}),
     ...(suffix ? { suffix } : {}),
   }));

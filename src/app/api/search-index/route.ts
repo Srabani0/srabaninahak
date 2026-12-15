@@ -1,6 +1,6 @@
 import { getAchievements, getBlogPosts, getEvents, getProjects, getVentures } from "@/db/queries/content";
+import { getNavigation } from "@/db/queries/sections";
 import { getSiteSettings } from "@/db/queries/settings";
-import { mainNav, moreNav } from "@/lib/site";
 import { formatMonthYear } from "@/lib/utils";
 import type { SearchIndex, SearchItem } from "@/types/search";
 
@@ -8,18 +8,19 @@ import type { SearchIndex, SearchItem } from "@/types/search";
 export const revalidate = 3600;
 
 export async function GET() {
-  const [projects, achievements, ventures, events, posts, settings] = await Promise.all([
+  const [projects, achievements, ventures, events, posts, settings, nav] = await Promise.all([
     getProjects(),
     getAchievements(),
     getVentures(),
     getEvents(),
     getBlogPosts(),
     getSiteSettings(),
+    getNavigation(),
   ]);
 
   const items: SearchItem[] = [
     { id: "page-home", group: "Pages", title: "Home", href: "/" },
-    ...[...mainNav, ...moreNav].map((n) => ({ id: `page-${n.href}`, group: "Pages" as const, title: n.label, href: n.href })),
+    ...[...nav.main, ...nav.more].map((n) => ({ id: `page-${n.href}`, group: "Pages" as const, title: n.label, href: n.href })),
     ...projects.map((p) => ({
       id: `p-${p.slug}`,
       group: "Projects" as const,
@@ -47,7 +48,6 @@ export async function GET() {
       email: settings?.email ?? "",
       whatsappNumber: settings?.whatsappNumber ?? "",
       whatsappMessage: settings?.whatsappMessage ?? "",
-      resumeUrl: settings?.resumeUrl ?? null,
     },
   };
   return Response.json(body);

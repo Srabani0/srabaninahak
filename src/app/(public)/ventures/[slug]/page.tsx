@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 
 import { PreviewBanner } from "@/components/layout/preview-banner";
 
+import { Counter } from "@/components/animations/counter";
 import { ParallaxImage } from "@/components/animations/parallax-image";
 import { Reveal } from "@/components/animations/reveal";
 import { SplitText } from "@/components/animations/split-text";
@@ -83,6 +84,24 @@ export default async function VenturePage({ params }: Params) {
           </Reveal>
         ))}
       </section>
+
+      {v.metrics.length > 0 && (
+        <section className="container-page pb-16" aria-labelledby="numbers">
+          <h2 id="numbers" className="text-3xl font-bold">
+            In numbers
+          </h2>
+          <dl className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
+            {v.metrics.map((m) => (
+              <div key={m.label} className="flex flex-col-reverse justify-end border-t-2 border-fg pt-4">
+                <dt className="mt-1 text-sm text-muted">{m.label}</dt>
+                <dd className="font-display text-4xl font-bold">
+                  <Counter value={m.value} prefix={m.prefix} suffix={m.suffix} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
 
       <section className="container-page grid gap-14 pb-16 lg:grid-cols-[1.3fr_1fr]">
         <Reveal>

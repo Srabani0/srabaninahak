@@ -1,16 +1,17 @@
 import type { MetadataRoute } from "next";
 
 import { getAchievements, getBlogPosts, getEvents, getProjects, getVentures } from "@/db/queries/content";
-import { mainNav, moreNav, siteUrl } from "@/lib/site";
+import { getNavigation } from "@/db/queries/sections";
+import { siteUrl } from "@/lib/site";
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [projects, achievements, ventures, events, posts] = await Promise.all([getProjects(), getAchievements(), getVentures(), getEvents(), getBlogPosts()]);
+  const [projects, achievements, ventures, events, posts, nav] = await Promise.all([getProjects(), getAchievements(), getVentures(), getEvents(), getBlogPosts(), getNavigation()]);
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: siteUrl, changeFrequency: "weekly", priority: 1 },
-    ...[...mainNav, ...moreNav].map((n) => ({ url: `${siteUrl}${n.href}`, changeFrequency: "weekly" as const, priority: 0.7 })),
+    ...[...nav.main, ...nav.more].map((n) => ({ url: `${siteUrl}${n.href}`, changeFrequency: "weekly" as const, priority: 0.7 })),
   ];
 
   const entries = <T extends { slug: string; updatedAt?: Date | null }>(base: string, items: T[], priority: number) =>

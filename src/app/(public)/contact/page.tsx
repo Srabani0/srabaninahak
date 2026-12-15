@@ -28,7 +28,7 @@ export default async function ContactPage() {
 
   return (
     <>
-      <PageHeader index="12" eyebrow="say hello" title="Let's talk" description="Have an idea, a role, or a rough sketch? I read every message.">
+      <PageHeader eyebrow="say hello" title="Let's talk" description="Have an idea, a role, or a rough sketch? I read every message.">
         <p className="inline-flex items-center gap-2.5 rounded-full border-2 border-fg bg-surface px-4 py-2 text-sm font-medium shadow-ink-sm">
           <span className={cn("size-2.5 rounded-full", status.dot)} aria-hidden />
           {status.label}

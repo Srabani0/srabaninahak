@@ -1,6 +1,5 @@
 "use client";
 
-import { m, useMotionValue, useSpring } from "framer-motion";
 import { useRef } from "react";
 
 import { useHasFinePointer } from "@/hooks/use-media-query";
@@ -20,30 +19,28 @@ export function Magnetic({ children, strength = 0.35, className }: MagneticProps
   const finePointer = useHasFinePointer();
   const active = enabled && finePointer;
   const ref = useRef<HTMLDivElement>(null);
+  const offset = useRef({ x: 0, y: 0 });
 
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const spring = { stiffness: 220, damping: 14, mass: 0.35 };
-  const sx = useSpring(x, spring);
-  const sy = useSpring(y, spring);
+  const move = (x: number, y: number) => {
+    offset.current = { x, y };
+    if (ref.current) ref.current.style.transform = x || y ? `translate3d(${x}px, ${y}px, 0)` : "";
+  };
 
   return (
-    <m.div
+    <div
       ref={ref}
-      className={cn("inline-block will-change-transform", className)}
-      style={active ? { x: sx, y: sy } : undefined}
+      // The slight overshoot in the curve gives the springy settle.
+      className={cn("inline-block transition-transform duration-500 ease-[cubic-bezier(0.2,1.5,0.4,1)]", className)}
       onPointerMove={(e) => {
         if (!active || !ref.current) return;
+        // Measure from the resting position, not from where the pull has already moved it.
         const r = ref.current.getBoundingClientRect();
-        x.set((e.clientX - (r.left + r.width / 2)) * strength);
-        y.set((e.clientY - (r.top + r.height / 2)) * strength);
+        const { x, y } = offset.current;
+        move((e.clientX - (r.left - x + r.width / 2)) * strength, (e.clientY - (r.top - y + r.height / 2)) * strength);
       }}
-      onPointerLeave={() => {
-        x.set(0);
-        y.set(0);
-      }}
+      onPointerLeave={() => move(0, 0)}
     >
       {children}
-    </m.div>
+    </div>
   );
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { animate } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
 import { useMotionEnabled } from "./experience-provider";
@@ -31,7 +30,7 @@ export function formatNumber(n: number, decimals = 0): string {
 /**
  * Number that counts up from 0 when it scrolls into view. The server (and the first client
  * render) show the final value — good for SEO, no-JS and hydration. The count-up only starts
- * after mount, and React owns the text the whole time (no direct DOM writes).
+ * once it scrolls into view after mount, and React owns the text the whole time (no direct DOM writes).
  */
 export function Counter({ value, prefix = "", suffix = "", decimals = 0, duration = 1.8, className }: CounterProps) {
   const enabled = useMotionEnabled();
@@ -46,20 +45,22 @@ export function Counter({ value, prefix = "", suffix = "", decimals = 0, duratio
     }
     // Already visible on load (e.g. above the fold)? Don't flash it back to 0.
     const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight && rect.bottom > 0) {
-      setDisplay(value);
-      return;
-    }
-    setDisplay(0);
+    if (rect.top < window.innerHeight && rect.bottom > 0) return;
+    // Until it scrolls into view it keeps showing the final value, never 0.
     let stop: (() => void) | undefined;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting) return;
         io.disconnect();
-        const controls = animate(0, value, { duration, ease: [0.16, 1, 0.3, 1], onUpdate: setDisplay });
-        stop = () => controls.stop();
+        const start = performance.now();
+        let frame = requestAnimationFrame(function tick(now) {
+          const t = Math.min(1, Math.max(0, (now - start) / (duration * 1000)));
+          setDisplay(t === 1 ? value : value * (1 - 2 ** (-10 * t))); // ease-out-expo
+          if (t < 1) frame = requestAnimationFrame(tick);
+        });
+        stop = () => cancelAnimationFrame(frame);
       },
-      { threshold: 0.6 },
+      { threshold: 0 },
     );
     io.observe(el);
     return () => {
@@ -70,12 +71,8 @@ export function Counter({ value, prefix = "", suffix = "", decimals = 0, duratio
 
   return (
     <span className={className}>
-      <span className="sr-only">
-        {prefix}
-        {formatNumber(value, decimals)}
-        {suffix}
-      </span>
-      <span aria-hidden ref={ref}>
+      {/* One copy of the text: role="img" gives screen readers the final value, not the ticking one. */}
+      <span ref={ref} role="img" aria-label={`${prefix}${formatNumber(value, decimals)}${suffix}`}>
         {prefix}
         <span className="tabular-nums">{formatNumber(display, decimals)}</span>
         {suffix}

@@ -6,10 +6,12 @@ import { Chip } from "@/components/ui/chip";
 import { SmartImage } from "@/components/ui/smart-image";
 import type { Experience } from "@/db/schema";
 import { getExperiences } from "@/db/queries/content";
+import { sectionRobots } from "@/db/queries/sections";
 import { formatMonthYear } from "@/lib/utils";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Experience", alternates: { canonical: "/experience" }, description: "Roles at Nexus Infotech and client work — responsibilities, deliverables and tech." };
+const metadata: Metadata = { title: "Experience", alternates: { canonical: "/experience" }, description: "Roles at Nexus Infotech and client work — responsibilities, deliverables and tech." };
+export const generateMetadata = async (): Promise<Metadata> => ({ ...metadata, robots: await sectionRobots("/experience") });
 
 const typeLabel: Record<Experience["type"], string> = {
   full_time: "Full-time",
@@ -23,7 +25,7 @@ export default async function ExperiencePage() {
   const experiences = await getExperiences();
   return (
     <>
-      <PageHeader index="04" eyebrow="where I've shipped" title="Experience" description="Client and internal projects — from SRS documents to tested deliverables." />
+      <PageHeader eyebrow="where I've shipped" title="Experience" description="Client and internal projects — from SRS documents to tested deliverables." />
       <section className="container-page py-20">
         {experiences.length === 0 && <EmptyState title="blank page" message="Experience entries will appear here." />}
         <ol className="relative space-y-10 border-l-2 border-dashed border-fg/30 pl-6 sm:pl-12">
@@ -64,7 +66,7 @@ export default async function ExperiencePage() {
                 </div>
                 <p className="mt-6 text-lg">{e.description}</p>
                 {e.responsibilities.length > 0 && (
-                  <ul className="prose-sketch mt-5">
+                  <ul className="prose-sketch mt-5 list-disc space-y-1 pl-5 marker:text-accent">
                     {e.responsibilities.map((r) => (
                       <li key={r}>{r}</li>
                     ))}

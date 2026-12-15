@@ -12,7 +12,7 @@ import { MediaGallery } from "@/components/content/media-gallery";
 import { RichText } from "@/components/content/rich-text";
 import { BackLink } from "@/components/ui/back-link";
 import { getEventBySlug, getEvents } from "@/db/queries/content";
-import { formatDate } from "@/lib/utils";
+import { formatEventDate } from "@/lib/utils";
 
 export const revalidate = 3600;
 
@@ -44,7 +44,7 @@ export default async function EventPage({ params }: Params) {
           <SplitText as="h1" immediate text={e.name} className="block max-w-5xl text-display-lg font-bold" />
           <Reveal immediate delay={0.3}>
             <p className="mt-5 font-mono text-sm uppercase tracking-wider text-muted">
-              {formatDate(e.date)}
+              {formatEventDate(e.date)}
               {e.location && ` · ${e.location}`}
             </p>
             <p className="mt-5 max-w-2xl text-xl text-muted">{e.description}</p>

@@ -42,12 +42,8 @@ export function MediaGallery({ items, layout = "masonry", className }: MediaGall
                 sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                 className={cn("h-auto w-full transition-transform duration-700 ease-out-expo group-hover:scale-[1.04]", layout === "grid" && "aspect-[4/3] object-cover")}
               />
-              {item.caption && (
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-10 text-sm text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                  {item.caption}
-                </span>
-              )}
             </button>
+            {item.caption && <p className="mt-2 text-sm text-muted">{item.caption}</p>}
           </li>
         ))}
       </ul>

@@ -8,7 +8,7 @@ import { Magnetic } from "@/components/animations/magnetic";
 import { Reveal } from "@/components/animations/reveal";
 import { SketchToSolid } from "@/components/animations/sketch-to-solid";
 import { SocialIcon } from "@/components/layout/social-icon";
-import { LevelBadge, StageTracker } from "@/components/sections/badges";
+import { AchievementBadges, StageTracker } from "@/components/sections/badges";
 import { PersonJsonLd } from "@/components/seo/json-ld";
 import { Hero } from "@/components/sections/home/hero";
 import { TestimonialsMarquee } from "@/components/sections/home/testimonials-marquee";
@@ -19,6 +19,7 @@ import { SmartImage } from "@/components/ui/smart-image";
 import { RecruiterSummary } from "@/components/sections/home/recruiter-summary";
 import { getAchievements, getExperiences, getFeaturedProjects, getSkillsWithProjects, getTestimonials, getVentures } from "@/db/queries/content";
 import { getSiteSettings } from "@/db/queries/settings";
+import { isInProgress } from "@/lib/achievements";
 import { statsGridClass } from "@/lib/stats";
 import { cn, formatMonthYear, whatsappLink } from "@/lib/utils";
 import { statDecimals } from "@/types/content";
@@ -45,8 +46,9 @@ export default async function HomePage() {
     );
   }
 
-  const highlights = achievements.filter((a) => a.isFeatured).slice(0, 4);
-  const [lead, ...rest] = featured;
+  // Same order as everywhere else (wins first); open applications never count as a highlight.
+  const highlights = achievements.filter((a) => !isInProgress(a)).slice(0, 4);
+  const selected = featured.slice(0, 6);
 
   return (
     <>
@@ -66,9 +68,9 @@ export default async function HomePage() {
           <dl className={cn("container-page grid divide-line py-10", statsGridClass(settings.stats.length))}>
             {settings.stats.map((s, i) => (
               <Reveal key={`${i}-${s.label}`} delay={i * 0.08} className="min-w-0 px-2 py-4 md:px-8">
-                <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">{s.label}</dt>
-                <dd className="mt-2 font-display text-5xl font-bold sm:text-6xl">
-                  <Counter value={s.value} prefix={s.prefix} suffix={s.suffix} decimals={statDecimals(s.value)} />
+                <dt className="font-mono text-xs uppercase tracking-[0.14em] text-muted">{s.label}</dt>
+                <dd className={cn("mt-2 font-display font-bold", s.text ? "text-3xl sm:text-4xl" : "text-5xl sm:text-6xl")}>
+                  {s.text || <Counter value={s.value} prefix={s.prefix} suffix={s.suffix} decimals={statDecimals(s.value)} />}
                 </dd>
               </Reveal>
             ))}
@@ -76,23 +78,23 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* Featured projects — bento */}
-      {lead && (
+      {/* Featured projects: equal cards, two per row; an odd last one spans the row. */}
+      {selected.length > 0 && (
         <section className="container-page py-24 sm:py-32" aria-labelledby="work-heading">
           <SectionHeading eyebrow="selected work" title="Sketches that shipped">
             <Link href="/projects" className="group inline-flex items-center gap-2 font-medium">
               All projects <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
             </Link>
           </SectionHeading>
-          <div className="mt-16 grid gap-8 lg:grid-cols-6">
-            <SketchToSolid note="v0.1 — the big one" variant="image" className="lg:col-span-4 lg:row-span-2">
-              <ProjectCard project={lead} size="lg" />
-            </SketchToSolid>
-            {rest.slice(0, 3).map((p, i) => (
-              <SketchToSolid key={p.slug} variant={i % 2 ? "text" : "image"} className={cn("lg:col-span-2", i === 2 && "lg:col-span-6 lg:[&_a]:grid lg:[&_a]:grid-cols-2")}>
-                <ProjectCard project={p} />
-              </SketchToSolid>
-            ))}
+          <div className="mt-12 grid gap-8 md:grid-cols-2">
+            {selected.map((p, i) => {
+              const wide = selected.length % 2 === 1 && i === selected.length - 1;
+              return (
+                <SketchToSolid key={p.slug} className={cn(wide && "md:col-span-2")}>
+                  <ProjectCard project={p} wide={wide} />
+                </SketchToSolid>
+              );
+            })}
           </div>
         </section>
       )}
@@ -114,12 +116,12 @@ export default async function HomePage() {
               {highlights.map((a, i) => (
                 <Reveal as="li" key={a.slug} delay={i * 0.06}>
                   <Link href={`/achievements/${a.slug}`} data-cursor="View" className="group grid items-center gap-3 py-7 sm:grid-cols-[6rem_1fr_auto] sm:gap-8">
-                    <span className="font-mono text-sm text-bg/60">{formatMonthYear(a.date)}</span>
+                    <span className="font-mono text-sm text-bg/80">{formatMonthYear(a.date)}</span>
                     <span>
                       <span className="block font-display text-2xl font-bold transition-colors group-hover:text-accent sm:text-3xl">{a.title}</span>
-                      <span className="mt-1 block text-bg/70">{a.organizer}</span>
+                      <span className="mt-1 block text-bg/80">{a.organizer}</span>
                     </span>
-                    <LevelBadge level={a.level} className="w-fit border-bg/30" />
+                    <AchievementBadges outcome={a.outcome} level={a.level} tone="dark" className="sm:justify-end" />
                   </Link>
                 </Reveal>
               ))}
@@ -138,11 +140,11 @@ export default async function HomePage() {
           </SectionHeading>
           <div className="mt-14 grid gap-8 md:grid-cols-2">
             {ventures.slice(0, 2).map((v, i) => (
-              <Reveal key={v.slug} delay={i * 0.1}>
-                <Link href={`/ventures/${v.slug}`} data-cursor="View" className="group block h-full rounded-3xl border-2 border-fg bg-surface p-7 shadow-ink transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-ink-lg">
+              <Reveal key={v.slug} delay={i * 0.1} className="h-full">
+                <Link href={`/ventures/${v.slug}`} data-cursor="View" className="group flex h-full flex-col rounded-3xl border-2 border-fg bg-surface p-7 shadow-ink transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-ink-lg">
                   {v.coverImageUrl && (
                     <div className="relative mb-7 aspect-[16/9] overflow-hidden rounded-2xl border-2 border-fg">
-                      <SmartImage src={v.coverImageUrl} alt={v.coverImageAlt ?? ""} fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                      <SmartImage src={v.coverImageUrl} alt={v.coverImageAlt || `${v.name} preview`} fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
                     </div>
                   )}
                   <div className="flex items-start justify-between gap-4">
@@ -150,7 +152,7 @@ export default async function HomePage() {
                     <ArrowUpRight className="mt-2 size-6 shrink-0 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" aria-hidden />
                   </div>
                   <p className="mt-2 text-muted">{v.tagline}</p>
-                  <div className="mt-7">
+                  <div className="mt-auto pt-7">
                     <StageTracker stage={v.stage} />
                   </div>
                 </Link>

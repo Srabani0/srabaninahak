@@ -8,7 +8,7 @@ import { PageHeader, SectionHeading } from "@/components/sections/page-header";
 import { Chip } from "@/components/ui/chip";
 import { SmartImage } from "@/components/ui/smart-image";
 import { getSiteSettings } from "@/db/queries/settings";
-import { cn } from "@/lib/utils";
+import { cn, educationDates } from "@/lib/utils";
 
 export const revalidate = 3600;
 
@@ -23,16 +23,18 @@ const noteTilt = ["-rotate-2", "rotate-1", "-rotate-1", "rotate-2"];
 export default async function AboutPage() {
   const s = await getSiteSettings();
   if (!s) return null;
+  const photo = s.photoUrl ?? s.heroPhotoUrl;
+  const photoAlt = s.photoUrl ? s.photoAlt : s.heroPhotoAlt;
 
   return (
     <>
-      <PageHeader index="01" eyebrow="the person behind the pixels" title={`About ${s.ownerName.split(" ")[0]}`} description={s.aboutShort} />
+      <PageHeader eyebrow="the person behind the pixels" title={`About ${s.ownerName.split(" ")[0]}`} description={s.aboutShort} />
 
       <section className="container-page grid gap-14 py-24 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
         <Reveal>
           <div className="polaroid tape relative mx-auto max-w-sm -rotate-2">
             <div className="relative aspect-[4/5] overflow-hidden bg-paper">
-              {s.photoUrl && <SmartImage src={s.photoUrl} alt={s.photoAlt ?? `Photo of ${s.ownerName}`} fill sizes="(min-width: 1024px) 24rem, 80vw" className="object-cover" />}
+              {photo && <SmartImage src={photo} alt={photoAlt ?? `Photo of ${s.ownerName}`} fill sizes="(min-width: 1024px) 24rem, 80vw" className="object-cover" />}
             </div>
             <p className="absolute inset-x-0 bottom-3 text-center font-hand text-2xl text-ink">{s.location}</p>
           </div>
@@ -49,7 +51,7 @@ export default async function AboutPage() {
                     {e.field && ` ${e.field}`}
                   </p>
                   <p className="text-muted">
-                    {e.institution} · {e.start}–{e.current ? "present" : e.end}
+                    {e.institution} · {educationDates(e)}
                   </p>
                 </div>
               ))}
@@ -64,7 +66,7 @@ export default async function AboutPage() {
             <SectionHeading eyebrow="design → frontend → backend → QA" title="What I do" />
             <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {s.whatIDo.map((w, i) => (
-                <SketchToSolid key={w.area} variant="text" note={i === 0 ? "the whole loop" : undefined}>
+                <SketchToSolid key={w.area} note={i === 0 ? "the whole loop" : undefined}>
                   <article className="h-full rounded-3xl border-2 border-fg bg-bg p-7 shadow-ink-sm">
                     <span aria-hidden className="grid size-12 place-items-center rounded-full border-2 border-fg bg-accent font-display text-xl text-on-accent">
                       {areaIcon[w.area] ?? "✶"}
@@ -103,7 +105,7 @@ export default async function AboutPage() {
             {s.values.map((v, i) => (
               <Reveal key={v.title} delay={i * 0.1}>
                 <article className="h-full border-t-2 border-fg pt-6">
-                  <p className="font-display text-6xl font-bold text-accent">{String(i + 1).padStart(2, "0")}</p>
+                  <p className="font-display text-6xl font-bold text-accent-ink">{String(i + 1).padStart(2, "0")}</p>
                   <h3 className="mt-4 text-2xl font-bold">{v.title}</h3>
                   <p className="mt-2 text-muted">{v.description}</p>
                 </article>

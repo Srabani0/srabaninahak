@@ -8,18 +8,15 @@ interface PageHeaderProps {
   eyebrow: string;
   title: string;
   description?: string;
-  /** Index label shown in mono, e.g. "03". */
-  index?: string;
   children?: React.ReactNode;
   className?: string;
 }
 
-export function PageHeader({ eyebrow, title, description, index, children, className }: PageHeaderProps) {
+export function PageHeader({ eyebrow, title, description, children, className }: PageHeaderProps) {
   return (
     <header className={cn("bg-dots dark:bg-blueprint border-b border-line", className)}>
       <div className="container-page pb-14 pt-16 sm:pb-20 sm:pt-24">
         <div className="flex items-center gap-3">
-          {index && <span className="font-mono text-xs text-muted">{index}</span>}
           <span className="relative font-hand text-2xl text-accent-ink">
             {eyebrow}
             <SketchUnderline immediate delay={0.6} className="-bottom-1 h-2" />

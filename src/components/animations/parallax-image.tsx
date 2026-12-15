@@ -7,6 +7,7 @@ import { SmartImage } from "@/components/ui/smart-image";
 import { useHasFinePointer } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 import { useMotionEnabled } from "./experience-provider";
+import { MotionScope } from "./motion-scope";
 
 interface ParallaxImageProps {
   src: string;
@@ -37,31 +38,33 @@ export function ParallaxImage({ src, alt, className, sizes = "(min-width: 1024px
   const tiltActive = tilt && enabled && finePointer;
 
   return (
-    <m.div
-      ref={ref}
-      className={cn("relative overflow-hidden", className)}
-      style={tiltActive ? { rotateX, rotateY, transformPerspective: 900 } : undefined}
-      onPointerMove={(e) => {
-        if (!tiltActive || !ref.current) return;
-        const r = ref.current.getBoundingClientRect();
-        ry.set(((e.clientX - r.left) / r.width - 0.5) * 10);
-        rx.set(-((e.clientY - r.top) / r.height - 0.5) * 10);
-      }}
-      onPointerLeave={() => {
-        rx.set(0);
-        ry.set(0);
-      }}
-    >
+    <MotionScope>
       <m.div
-        className="absolute inset-x-0"
-        style={{
-          top: enabled ? `-${speed * 100}%` : 0,
-          bottom: enabled ? `-${speed * 100}%` : 0,
-          y: enabled ? y : 0,
+        ref={ref}
+        className={cn("relative overflow-hidden", className)}
+        style={tiltActive ? { rotateX, rotateY, transformPerspective: 900 } : undefined}
+        onPointerMove={(e) => {
+          if (!tiltActive || !ref.current) return;
+          const r = ref.current.getBoundingClientRect();
+          ry.set(((e.clientX - r.left) / r.width - 0.5) * 10);
+          rx.set(-((e.clientY - r.top) / r.height - 0.5) * 10);
+        }}
+        onPointerLeave={() => {
+          rx.set(0);
+          ry.set(0);
         }}
       >
-        <SmartImage src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" />
+        <m.div
+          className="absolute inset-x-0"
+          style={{
+            top: enabled ? `-${speed * 100}%` : 0,
+            bottom: enabled ? `-${speed * 100}%` : 0,
+            y: enabled ? y : 0,
+          }}
+        >
+          <SmartImage src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" />
+        </m.div>
       </m.div>
-    </m.div>
+    </MotionScope>
   );
 }

@@ -4,6 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 
 import { TAGS } from "@/lib/site";
+import { publicRow } from "@/lib/public-content";
 import { findPlaceholders } from "@/lib/site-config";
 import { db } from "../client";
 import { siteSettings, type SiteSettings } from "../schema";
@@ -25,9 +26,9 @@ export const getSiteSettings = unstable_cache(
         console.warn(`[settings] ${found.length} placeholder value(s) — fix them in Admin → Settings:\n` + found.map((f) => `  ${f.path}: ${f.text}`).join("\n"));
       }
     }
-    return rest;
+    return publicRow(rest);
   },
-  ["site-settings"],
+  ["site-settings-v2"],
   { tags: [TAGS.settings] },
 );
 

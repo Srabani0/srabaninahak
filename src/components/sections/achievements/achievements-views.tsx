@@ -1,26 +1,20 @@
 "use client";
 
 import { List, Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-import { useExperience } from "@/components/animations/experience-provider";
 import { cn } from "@/lib/utils";
 import { Constellation, type ConstellationStar } from "./constellation";
 
 type View = "sky" | "list";
 
-/** Tabs: constellation (default) ↔ plain timeline list (default in recruiter mode). */
+/** Tabs: timeline grouped by year (default, also what search engines see) ↔ constellation. */
 export function AchievementsViews({ stars, list }: { stars: ConstellationStar[]; list: React.ReactNode }) {
-  const { mode, hydrated } = useExperience();
-  const [view, setView] = useState<View>("sky");
-
-  useEffect(() => {
-    if (hydrated && mode === "recruiter") setView("list");
-  }, [hydrated, mode]);
+  const [view, setView] = useState<View>("list");
 
   const tabs: { id: View; label: string; Icon: typeof List }[] = [
-    { id: "sky", label: "Constellation", Icon: Sparkles },
     { id: "list", label: "Timeline", Icon: List },
+    { id: "sky", label: "Constellation", Icon: Sparkles },
   ];
 
   return (
@@ -34,7 +28,14 @@ export function AchievementsViews({ stars, list }: { stars: ConstellationStar[];
             type="button"
             aria-selected={view === id}
             aria-controls={`panel-${id}`}
+            tabIndex={view === id ? 0 : -1}
             onClick={() => setView(id)}
+            onKeyDown={(e) => {
+              if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+              const other = id === "list" ? "sky" : "list";
+              setView(other);
+              document.getElementById(`tab-${other}`)?.focus();
+            }}
             className={cn("flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors", view === id ? "bg-fg text-bg" : "text-muted hover:text-fg")}
           >
             <Icon className="size-4" aria-hidden /> {label}

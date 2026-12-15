@@ -6,16 +6,18 @@ import { EmptyState, PageHeader } from "@/components/sections/page-header";
 import { Chip } from "@/components/ui/chip";
 import { SmartImage } from "@/components/ui/smart-image";
 import { getBlogPosts } from "@/db/queries/content";
+import { sectionRobots } from "@/db/queries/sections";
 import { formatDate } from "@/lib/utils";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Blog", alternates: { canonical: "/blog" }, description: "Notes on design, building and learning." };
+const metadata: Metadata = { title: "Blog", alternates: { canonical: "/blog" }, description: "Notes on design, building and learning." };
+export const generateMetadata = async (): Promise<Metadata> => ({ ...metadata, robots: await sectionRobots("/blog") });
 
 export default async function BlogPage() {
   const posts = await getBlogPosts();
   return (
     <>
-      <PageHeader index="11" eyebrow="notes from the margin" title="Writing" description="Thoughts on sketching, building, testing and learning in public." />
+      <PageHeader eyebrow="notes from the margin" title="Writing" description="Thoughts on sketching, building, testing and learning in public." />
       <section className="container-page py-16">
         {posts.length === 0 && <EmptyState title="nothing written yet" message="Posts will appear here." />}
         <ul className="divide-y-2 divide-fg/10 border-y-2 border-fg/10">

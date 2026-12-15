@@ -1,6 +1,7 @@
 import type { PublicSettings } from "@/db/queries/settings";
 import type { Experience } from "@/db/schema";
 import { siteUrl } from "@/lib/site";
+import { SITE_DEFAULTS } from "@/lib/site-config";
 
 /** Serialises JSON-LD safely inside a <script> (escapes "<" so content can't close the tag). */
 function JsonLd({ data }: { data: Record<string, unknown> }) {
@@ -18,8 +19,8 @@ export function PersonJsonLd({ settings: s, experiences, skills }: { settings: P
           "@type": "Person",
           name: s.ownerName,
           url: siteUrl,
-          image: s.photoUrl ? new URL(s.photoUrl, siteUrl).toString() : undefined,
-          jobTitle: "Full-stack developer & UI/UX designer",
+          image: (s.photoUrl ?? s.heroPhotoUrl) ? new URL((s.photoUrl ?? s.heroPhotoUrl)!, siteUrl).toString() : undefined,
+          jobTitle: SITE_DEFAULTS.headline,
           description: s.aboutShort,
           email: s.email ? `mailto:${s.email}` : undefined,
           address: s.location ? { "@type": "PostalAddress", addressLocality: s.location } : undefined,

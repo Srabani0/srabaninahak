@@ -9,6 +9,7 @@ import { createPortal } from "react-dom";
 import { useExperience } from "@/components/animations/experience-provider";
 import { getLenis } from "@/components/animations/smooth-scroll";
 import { SocialIcon } from "@/components/layout/social-icon";
+import { RESUME_HREF } from "@/lib/site";
 import { cn, whatsappLink } from "@/lib/utils";
 import type { SearchIndex, SearchItem } from "@/types/search";
 import { soundStore } from "../sound";
@@ -99,13 +100,13 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       title: "Download resume",
       keywords: "cv pdf",
       icon: <Download className="size-4" />,
-      run: () => (c?.resumeUrl ? void window.open(c.resumeUrl, "_blank", "noopener") : router.push("/resume")),
+      run: () => void window.open(RESUME_HREF, "_blank", "noopener"),
     });
     list.push({ id: "theme", group: "Actions", title: "Toggle theme", subtitle: resolvedTheme === "dark" ? "Switch to paper" : "Switch to blueprint", keywords: "dark light mode", icon: <Moon className="size-4" />, run: () => setTheme(resolvedTheme === "dark" ? "light" : "dark") });
     list.push({ id: "mode", group: "Actions", title: mode === "recruiter" ? "Switch to Explorer mode" : "Switch to Recruiter mode", keywords: "recruiter explorer motion summary", icon: <Briefcase className="size-4" />, run: () => setMode(mode === "recruiter" ? "explorer" : "recruiter") });
     list.push({ id: "sound", group: "Actions", title: soundStore.get() ? "Turn sounds off" : "Turn sounds on", keywords: "audio click", icon: <Volume2 className="size-4" />, run: () => soundStore.set(!soundStore.get()) });
     return list;
-  }, [index, resolvedTheme, setTheme, mode, setMode, router]);
+  }, [index, resolvedTheme, setTheme, mode, setMode]);
 
   const results = useMemo(() => {
     const entries: Entry[] = [...actions, ...(index?.items ?? [])];
@@ -170,7 +171,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             placeholder="Search projects, achievements, pages… or type a command"
             className="h-16 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
           />
-          <kbd className="rounded-md border border-line px-1.5 py-0.5 font-mono text-[10px] text-muted">esc</kbd>
+          <kbd className="rounded-md border border-line px-1.5 py-0.5 font-mono text-[11px] text-muted">esc</kbd>
         </div>
 
         <ul ref={listRef} id={listId} role="listbox" aria-label="Results" className="max-h-[50vh] overflow-y-auto p-2">
@@ -180,7 +181,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             lastGroup = entry.group;
             return (
               <li key={entry.id} role="presentation">
-                {header && <p className="px-3 pb-1 pt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-muted" aria-hidden>{header}</p>}
+                {header && <p className="px-3 pb-1 pt-3 font-mono text-[11px] uppercase tracking-[0.18em] text-muted" aria-hidden>{header}</p>}
                 <div
                   id={`${listId}-${i}`}
                   role="option"
@@ -204,7 +205,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
           })}
         </ul>
 
-        <div className="flex items-center justify-between border-t-2 border-fg/10 px-5 py-2.5 font-mono text-[10px] text-muted">
+        <div className="flex items-center justify-between border-t-2 border-fg/10 px-5 py-2.5 font-mono text-[11px] text-muted">
           <span aria-live="polite">{notice ?? (index ? `${index.items.length} items` : "loading…")}</span>
           <span>↑↓ navigate · ↵ open</span>
         </div>

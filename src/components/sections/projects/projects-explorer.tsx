@@ -1,12 +1,14 @@
 "use client";
 
-import { AnimatePresence, domMax, LazyMotion, m } from "framer-motion";
+import { AnimatePresence, domMax, m } from "framer-motion";
 import { Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
+import { MotionScope } from "@/components/animations/motion-scope";
 import { EmptyState } from "@/components/sections/page-header";
-import { ProjectCard, type ProjectCardData } from "@/components/sections/project-card";
+import { ProjectCard, projectYear, type ProjectCardData } from "@/components/sections/project-card";
 import { cn } from "@/lib/utils";
+import { PROJECT_TYPES } from "@/types/content";
 
 interface Filters {
   category: string;
@@ -40,9 +42,10 @@ export function ProjectsExplorer({ projects }: { projects: ProjectCardData[] }) 
   const options = useMemo(() => {
     const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))].sort();
     return {
-      categories: uniq(projects.map((p) => p.category)),
+      // Product · Client · QA · Event · Practice, showing only types that exist.
+      categories: [...PROJECT_TYPES.filter((t) => projects.some((p) => p.category === t)), ...uniq(projects.map((p) => p.category)).filter((c) => !(PROJECT_TYPES as readonly string[]).includes(c))],
       techs: uniq(projects.flatMap((p) => p.techStack)),
-      years: uniq(projects.map((p) => p.startDate?.slice(0, 4) ?? "")).reverse(),
+      years: uniq(projects.map(projectYear)).reverse(),
     };
   }, [projects]);
 
@@ -52,7 +55,7 @@ export function ProjectsExplorer({ projects }: { projects: ProjectCardData[] }) 
       (p) =>
         (!filters.category || p.category === filters.category) &&
         (!filters.tech || p.techStack.includes(filters.tech)) &&
-        (!filters.year || p.startDate?.startsWith(filters.year)) &&
+        (!filters.year || projectYear(p) === filters.year) &&
         (!q || [p.title, p.summary, p.category, ...p.techStack].join(" ").toLowerCase().includes(q)),
     );
   }, [projects, filters]);
@@ -61,9 +64,9 @@ export function ProjectsExplorer({ projects }: { projects: ProjectCardData[] }) 
   const active = Object.values(filters).some(Boolean);
 
   return (
-    <LazyMotion features={domMax} strict>
+    <MotionScope features={domMax}>
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2">
+        <div role="group" aria-label="Filter by project type" className="flex flex-wrap gap-2">
           {["", ...options.categories].map((c) => (
             <button
               key={c || "all"}
@@ -91,8 +94,8 @@ export function ProjectsExplorer({ projects }: { projects: ProjectCardData[] }) 
               className="h-11 w-56 rounded-full border-2 border-line bg-surface pl-10 pr-4 text-sm outline-none focus-visible:border-fg"
             />
           </label>
-          <Select label="Tech" value={filters.tech} onChange={(tech) => set({ tech })} options={options.techs} />
-          <Select label="Year" value={filters.year} onChange={(year) => set({ year })} options={options.years} />
+          {options.techs.length > 1 && <Select label="Tech" value={filters.tech} onChange={(tech) => set({ tech })} options={options.techs} />}
+          {options.years.length > 1 && <Select label="Year" value={filters.year} onChange={(year) => set({ year })} options={options.years} />}
           {active && (
             <button type="button" onClick={() => setFilters(EMPTY)} className="inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm text-muted hover:text-fg">
               <X className="size-4" aria-hidden /> Clear
@@ -110,24 +113,27 @@ export function ProjectsExplorer({ projects }: { projects: ProjectCardData[] }) 
           <EmptyState title="nothing sketched here yet" message="Try a different filter or clear the search." />
         </div>
       ) : (
-        <m.ul layout className="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          <AnimatePresence mode="popLayout" initial={false}>
-            {results.map((p) => (
-              <m.li
-                key={p.slug}
-                layout
-                initial={{ opacity: 0, scale: 0.92, rotate: -2 }}
-                animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                exit={{ opacity: 0, scale: 0.9, rotate: 2 }}
-                transition={{ type: "spring", stiffness: 260, damping: 28 }}
-              >
-                <ProjectCard project={p} />
-              </m.li>
-            ))}
-          </AnimatePresence>
-        </m.ul>
+        <>
+          <h2 className="sr-only">Project list</h2>
+          <m.ul layout className="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            <AnimatePresence mode="popLayout" initial={false}>
+              {results.map((p) => (
+                <m.li
+                  key={p.slug}
+                  layout
+                  initial={{ opacity: 0, scale: 0.92, rotate: -2 }}
+                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                  exit={{ opacity: 0, scale: 0.9, rotate: 2 }}
+                  transition={{ type: "spring", stiffness: 260, damping: 28 }}
+                >
+                  <ProjectCard project={p} />
+                </m.li>
+              ))}
+            </AnimatePresence>
+          </m.ul>
+        </>
       )}
-    </LazyMotion>
+    </MotionScope>
   );
 }
 

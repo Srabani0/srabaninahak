@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { mainNav, moreNav } from "@/lib/site";
+import { RESUME_HREF, type NavItem } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { CommandPaletteTrigger } from "@/components/features/command-palette/host";
 import { ModeToggle } from "@/components/features/mode-toggle";
@@ -15,11 +15,12 @@ import { ThemeToggle } from "./theme-toggle";
 
 interface NavbarProps {
   ownerName: string;
-  /** Uploaded resume PDF, or null → links to /resume. */
-  resumeUrl: string | null;
+  /** Only sections that have real content (see getNavigation). */
+  main: NavItem[];
+  more: NavItem[];
 }
 
-export function Navbar({ ownerName, resumeUrl }: NavbarProps) {
+export function Navbar({ ownerName, main, more }: NavbarProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -61,7 +62,7 @@ export function Navbar({ ownerName, resumeUrl }: NavbarProps) {
       >
         Skip to content
       </a>
-      <nav aria-label="Primary" className="container-page flex h-16 items-center justify-between gap-6">
+      <nav aria-label="Primary" className="container-page flex h-16 items-center justify-between gap-3 sm:gap-6">
         <Link href="/" className="group flex items-baseline gap-1" aria-label={`${firstName} — home`}>
           <span className="font-display text-xl font-bold tracking-tight">{firstName.toLowerCase()}</span>
           <span className="font-hand text-2xl leading-none text-accent transition-transform duration-300 group-hover:rotate-12">
@@ -70,7 +71,7 @@ export function Navbar({ ownerName, resumeUrl }: NavbarProps) {
         </Link>
 
         <ul className="hidden items-center gap-1 lg:flex">
-          {mainNav.map((item) => (
+          {main.map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
@@ -97,19 +98,19 @@ export function Navbar({ ownerName, resumeUrl }: NavbarProps) {
         </ul>
 
         <div className="flex items-center gap-2">
-          <ModeToggle compact className="hidden sm:flex xl:hidden" />
-          <ModeToggle className="hidden xl:flex" />
-          {/* Recruiter mode: the resume is one click away. */}
+          {/* One control at every width: labels shrink to icons below xl, and phones use the one in the menu. */}
+          <ModeToggle className="hidden sm:flex" labelClassName="max-xl:sr-only" />
           <a
-            href={resumeUrl ?? "/resume"}
-            {...(resumeUrl ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            className="recruiter-only h-10 items-center gap-2 rounded-full border-2 border-fg bg-accent px-4 text-sm font-semibold text-on-accent shadow-ink-sm"
+            href={RESUME_HREF}
+            download
+            aria-label="Download resume (PDF)"
+            className="inline-flex h-10 items-center gap-2 rounded-full border-2 border-fg bg-accent px-3 text-sm font-semibold text-on-accent transition-transform hover:-translate-y-0.5 sm:px-4"
           >
             <Download className="size-4" aria-hidden /> Resume
           </a>
           <CommandPaletteTrigger />
           <SoundToggle className="hidden sm:grid" />
-          <ThemeToggle />
+          <ThemeToggle className="hidden sm:grid" />
           <button
             type="button"
             className="grid size-10 place-items-center rounded-full border border-line lg:hidden"
@@ -128,11 +129,12 @@ export function Navbar({ ownerName, resumeUrl }: NavbarProps) {
       {open && (
         <div id="mobile-menu" className="bg-dots fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto bg-bg lg:hidden">
           <div className="container-page flex flex-wrap items-center gap-3 pt-6">
-            <ModeToggle />
-            <SoundToggle />
+            <ModeToggle className="sm:hidden" />
+            <SoundToggle className="sm:hidden" />
+            <ThemeToggle className="sm:hidden" />
           </div>
           <ul className="container-page flex flex-col gap-1 py-8">
-            {[...mainNav, ...moreNav].map((item, i) => (
+            {[...main, ...more].map((item, i) => (
               <li key={item.href}>
                 <Link
                   href={item.href}

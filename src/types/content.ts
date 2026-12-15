@@ -166,8 +166,24 @@ export interface DesignShot {
   image?: ImageRef;
 }
 
-/** Winner > Finalist/Selected > Organiser > Participant > Applicant. */
-export const ACHIEVEMENT_OUTCOMES = ["winner", "finalist", "selected", "organizer", "participant", "applicant"] as const;
+/** One row of the sample test-case table on a QA case study. */
+export interface TestSample {
+  area: string;
+  testCase: string;
+  expected: string;
+  result: "pass" | "fail" | "blocked";
+}
+
+export interface BugSeverity {
+  severity: "critical" | "high" | "medium" | "low";
+  count: number;
+}
+
+/** What kind of work a project is; stored in projects.category and used by the /projects filter. */
+export const PROJECT_TYPES = ["Product", "Client", "QA", "Event", "Practice"] as const;
+
+/** Winner > Runner-up > Finalist/Selected > Organiser > Participant > Applicant. */
+export const ACHIEVEMENT_OUTCOMES = ["winner", "runner_up", "finalist", "selected", "organizer", "participant", "applicant"] as const;
 export type AchievementOutcome = (typeof ACHIEVEMENT_OUTCOMES)[number];
 
 export interface CreativePost {

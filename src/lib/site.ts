@@ -20,16 +20,21 @@ function resolveSiteUrl(): string {
 
 export const siteUrl = resolveSiteUrl().replace(/\/$/, "");
 
+export interface NavItem {
+  href: string;
+  label: string;
+}
+
 /** Primary navigation (public). Admin is intentionally never linked. */
-export const mainNav = [
+export const mainNav: readonly NavItem[] = [
   { href: "/projects", label: "Work" },
   { href: "/about", label: "About" },
   { href: "/achievements", label: "Achievements" },
   { href: "/ventures", label: "Ventures" },
   { href: "/contact", label: "Contact" },
-] as const;
+];
 
-export const moreNav = [
+export const moreNav: readonly NavItem[] = [
   { href: "/experience", label: "Experience" },
   { href: "/leadership", label: "Leadership" },
   { href: "/skills", label: "Skills" },
@@ -38,7 +43,7 @@ export const moreNav = [
   { href: "/documents", label: "Documents" },
   { href: "/blog", label: "Blog" },
   { href: "/resume", label: "Resume" },
-] as const;
+];
 
 /** Cache tags used with revalidateTag() from admin actions. */
 export const TAGS = {
@@ -56,7 +61,8 @@ export const TAGS = {
   media: "media",
 } as const;
 
-/** Where every "Resume" button points: the uploaded PDF (via /resume.pdf) or the web résumé. */
-export function resumeHref(resumeUrl: string | null | undefined): string {
-  return resumeUrl ? "/resume.pdf" : "/resume";
-}
+/** Résumé shipped with the site; used until a newer PDF is uploaded in Admin → Settings → Résumé. */
+export const DEFAULT_RESUME_PDF = "/files/Srabani-Nahak-Resume.pdf";
+
+/** Stable address every "Resume" button points to (see app/resume.pdf/route.ts). */
+export const RESUME_HREF = "/resume.pdf";

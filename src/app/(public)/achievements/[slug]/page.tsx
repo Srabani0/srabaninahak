@@ -17,7 +17,7 @@ import { BackLink } from "@/components/ui/back-link";
 import { SmartImage } from "@/components/ui/smart-image";
 import { getAchievementBySlug, getAchievements } from "@/db/queries/content";
 import { OUTCOME_LABEL } from "@/lib/achievements";
-import { formatDate } from "@/lib/utils";
+import { formatEventDate } from "@/lib/utils";
 
 export const revalidate = 3600;
 
@@ -40,7 +40,7 @@ export default async function AchievementPage({ params }: Params) {
   const { achievement: a, media, projects } = data;
 
   const facts = [
-    { label: "Date", value: formatDate(a.date) },
+    { label: "Date", value: formatEventDate(a.date) },
     { label: "Result", value: OUTCOME_LABEL[a.outcome] },
     { label: "Organizer", value: a.organizer },
     { label: "Category", value: a.category },
@@ -81,7 +81,7 @@ export default async function AchievementPage({ params }: Params) {
           )}
         </Reveal>
         {a.coverImageUrl && (
-          <SketchToSolid variant="image" note="the moment">
+          <SketchToSolid note="the moment">
             <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border-2 border-fg">
               <SmartImage src={a.coverImageUrl} alt={a.coverImageAlt ?? a.title} fill priority sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
             </div>
@@ -105,7 +105,7 @@ export default async function AchievementPage({ params }: Params) {
           </h2>
           <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {projects.map((p) => (
-              <ProjectCard key={p.slug} project={{ ...p, category: "Project", techStack: [], startDate: null }} />
+              <ProjectCard key={p.slug} project={p} />
             ))}
           </div>
         </section>

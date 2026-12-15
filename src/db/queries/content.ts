@@ -4,6 +4,7 @@ import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { cache } from "react";
 
 import { compareAchievements } from "@/lib/achievements";
+import { isPlaceholderAsset, publicRow } from "@/lib/public-content";
 import { looksLikePlaceholder } from "@/lib/site-config";
 
 import { db } from "../client";
@@ -13,6 +14,8 @@ import * as s from "../schema";
  * Public read queries. Every query filters to status = 'published' (or is_public for documents).
  * Wrapped in React `cache` for per-request de-duplication; pages themselves are ISR-cached and
  * revalidated by admin saves (revalidatePath), so no extra data cache is needed here.
+ * Rows go through publicRow(), which hides `[TODO: …]` markers and seeded placeholder images;
+ * draft preview skips it so the owner can see what is still missing.
  */
 
 /* ───────────── Media ───────────── */
@@ -21,17 +24,20 @@ export const getMedia = cache(async (entityType: s.MediaEntity, entityId?: strin
   const where = entityId
     ? and(eq(s.media.entityType, entityType), eq(s.media.entityId, entityId))
     : eq(s.media.entityType, entityType);
-  return db.select().from(s.media).where(where).orderBy(asc(s.media.sortOrder), asc(s.media.createdAt));
+  const rows = await db.select().from(s.media).where(where).orderBy(asc(s.media.sortOrder), asc(s.media.createdAt));
+  return rows.filter((m) => !isPlaceholderAsset(m.url));
 });
 
 /* ───────────── Projects ───────────── */
 
 export const getProjects = cache(async () =>
-  db
-    .select()
-    .from(s.projects)
-    .where(eq(s.projects.status, "published"))
-    .orderBy(asc(s.projects.sortOrder), desc(s.projects.startDate)),
+  (
+    await db
+      .select()
+      .from(s.projects)
+      .where(eq(s.projects.status, "published"))
+      .orderBy(asc(s.projects.sortOrder), desc(s.projects.startDate))
+  ).map((p) => publicRow(p)),
 );
 
 export const getFeaturedProjects = cache(async () => (await getProjects()).filter((p) => p.isFeatured));
@@ -39,11 +45,10 @@ export const getFeaturedProjects = cache(async () => (await getProjects()).filte
 /** `preview` (draft mode) also finds unpublished items. */
 export const getProjectBySlug = cache(async (slug: string, preview = false) => {
   const all = await getProjects();
-  let index = all.findIndex((p) => p.slug === slug);
+  const index = all.findIndex((p) => p.slug === slug);
   let project = all[index];
-  if (!project && preview) {
+  if (preview) {
     [project] = await db.select().from(s.projects).where(eq(s.projects.slug, slug)).limit(1);
-    index = -1;
   }
   if (!project) return null;
 
@@ -72,70 +77,78 @@ export const getProjectBySlug = cache(async (slug: string, preview = false) => {
 
 /** Wins first, then by level, then newest (see compareAchievements) — the same order everywhere. */
 export const getAchievements = cache(async () =>
-  (await db.select().from(s.achievements).where(eq(s.achievements.status, "published"))).sort(compareAchievements),
+  (await db.select().from(s.achievements).where(eq(s.achievements.status, "published"))).map((a) => publicRow(a)).sort(compareAchievements),
 );
 
 export const getAchievementBySlug = cache(async (slug: string, preview = false) => {
-  const [achievement] = await db
+  const [row] = await db
     .select()
     .from(s.achievements)
     .where(preview ? eq(s.achievements.slug, slug) : and(eq(s.achievements.slug, slug), eq(s.achievements.status, "published")))
     .limit(1);
-  if (!achievement) return null;
+  if (!row) return null;
+  const achievement = preview ? row : publicRow(row);
   const [media, projects] = await Promise.all([
     getMedia("achievement", achievement.id),
     db
-      .select({ slug: s.projects.slug, title: s.projects.title, summary: s.projects.summary, coverImageUrl: s.projects.coverImageUrl, coverImageAlt: s.projects.coverImageAlt })
+      .select({ slug: s.projects.slug })
       .from(s.achievementProjects)
       .innerJoin(s.projects, eq(s.achievementProjects.projectId, s.projects.id))
       .where(and(eq(s.achievementProjects.achievementId, achievement.id), eq(s.projects.status, "published"))),
   ]);
-  return { achievement, media, projects };
+  const linked = new Set(projects.map((p) => p.slug));
+  return { achievement, media, projects: (await getProjects()).filter((p) => linked.has(p.slug)) };
 });
 
 /* ───────────── Experience ───────────── */
 
 export const getExperiences = cache(async () =>
-  db
-    .select()
-    .from(s.experiences)
-    .where(eq(s.experiences.status, "published"))
-    .orderBy(asc(s.experiences.sortOrder), desc(s.experiences.startDate)),
+  (
+    await db
+      .select()
+      .from(s.experiences)
+      .where(eq(s.experiences.status, "published"))
+      .orderBy(asc(s.experiences.sortOrder), desc(s.experiences.startDate))
+  ).map((e) => publicRow(e)),
 );
 
 /* ───────────── Ventures ───────────── */
 
 export const getVentures = cache(async () =>
-  db.select().from(s.ventures).where(eq(s.ventures.status, "published")).orderBy(asc(s.ventures.sortOrder)),
+  (await db.select().from(s.ventures).where(eq(s.ventures.status, "published")).orderBy(asc(s.ventures.sortOrder))).map((v) => publicRow(v)),
 );
 
 export const getVentureBySlug = cache(async (slug: string, preview = false) => {
-  const [venture] = await db
+  const [row] = await db
     .select()
     .from(s.ventures)
     .where(preview ? eq(s.ventures.slug, slug) : and(eq(s.ventures.slug, slug), eq(s.ventures.status, "published")))
     .limit(1);
-  if (!venture) return null;
+  if (!row) return null;
+  const venture = preview ? row : publicRow(row);
   return { venture, media: await getMedia("venture", venture.id) };
 });
 
 /* ───────────── Leadership / events ───────────── */
 
 export const getEvents = cache(async () =>
-  db
-    .select()
-    .from(s.events)
-    .where(eq(s.events.status, "published"))
-    .orderBy(asc(s.events.sortOrder), desc(s.events.date)),
+  (
+    await db
+      .select()
+      .from(s.events)
+      .where(eq(s.events.status, "published"))
+      .orderBy(asc(s.events.sortOrder), desc(s.events.date))
+  ).map((e) => publicRow(e)),
 );
 
 export const getEventBySlug = cache(async (slug: string, preview = false) => {
-  const [event] = await db
+  const [row] = await db
     .select()
     .from(s.events)
     .where(preview ? eq(s.events.slug, slug) : and(eq(s.events.slug, slug), eq(s.events.status, "published")))
     .limit(1);
-  if (!event) return null;
+  if (!row) return null;
+  const event = preview ? row : publicRow(row);
   return { event, media: await getMedia("event", event.id) };
 });
 
@@ -179,7 +192,7 @@ export const getGallery = cache(async () => {
     .where(eq(s.galleryAlbums.status, "published"))
     .orderBy(asc(s.galleryAlbums.sortOrder));
   if (albums.length === 0) return { albums, photos: [] };
-  const photos = await db
+  const rows = await db
     .select()
     .from(s.media)
     .where(
@@ -192,23 +205,29 @@ export const getGallery = cache(async () => {
       ),
     )
     .orderBy(asc(s.media.sortOrder));
-  return { albums, photos };
+  // Albums with no real photo yet are left out entirely.
+  const photos = rows.filter((m) => !isPlaceholderAsset(m.url));
+  const filled = new Set(photos.map((m) => m.entityId));
+  return { albums: albums.filter((a) => filled.has(a.id)), photos };
 });
 
 /* ───────────── Documents ───────────── */
 
 export const getPublicDocuments = cache(async () =>
-  db
-    .select()
-    .from(s.documents)
-    .where(eq(s.documents.isPublic, true))
-    .orderBy(asc(s.documents.category), asc(s.documents.sortOrder), desc(s.documents.issuedDate)),
+  (
+    await db
+      .select()
+      .from(s.documents)
+      .where(eq(s.documents.isPublic, true))
+      .orderBy(asc(s.documents.category), asc(s.documents.sortOrder), desc(s.documents.issuedDate))
+  ).filter((d) => !isPlaceholderAsset(d.fileUrl)),
 );
 
 /* ───────────── Blog ───────────── */
 
 export const getBlogPosts = cache(async () =>
-  db
+  (
+    await db
     .select({
       id: s.blogPosts.id,
       title: s.blogPosts.title,
@@ -222,7 +241,8 @@ export const getBlogPosts = cache(async () =>
     })
     .from(s.blogPosts)
     .where(eq(s.blogPosts.status, "published"))
-    .orderBy(desc(s.blogPosts.publishedAt)),
+    .orderBy(desc(s.blogPosts.publishedAt))
+  ).map((p) => publicRow(p)),
 );
 
 export const getBlogPostBySlug = cache(async (slug: string, preview = false) => {
@@ -231,7 +251,8 @@ export const getBlogPostBySlug = cache(async (slug: string, preview = false) => 
     .from(s.blogPosts)
     .where(preview ? eq(s.blogPosts.slug, slug) : and(eq(s.blogPosts.slug, slug), eq(s.blogPosts.status, "published")))
     .limit(1);
-  return post ?? null;
+  if (!post) return null;
+  return preview ? post : publicRow(post);
 });
 
 /* ───────────── Testimonials ───────────── */

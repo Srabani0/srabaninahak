@@ -1,6 +1,5 @@
 "use client";
 
-import { domAnimation, LazyMotion, MotionConfig } from "framer-motion";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 /**
@@ -11,8 +10,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, u
  *    persisted in localStorage. The toggle UI arrives in Phase 5.
  *  - `motionEnabled`: the single flag every animation primitive checks.
  *
- * Also mounts LazyMotion (only the DOM-animation feature bundle) so primitives use the light `m.*`
- * components, and MotionConfig so Framer Motion itself honours reduced motion.
+ * Wraps every public page, so it must stay light: no animation library here. Components that need
+ * Framer Motion wrap themselves in <MotionScope>.
  */
 export type ExperienceMode = "explorer" | "recruiter";
 
@@ -59,6 +58,7 @@ export function ExperienceProvider({ children }: { children: React.ReactNode }) 
   const motionEnabled = hydrated && !prefersReducedMotion && mode === "explorer";
   useEffect(() => {
     if (!hydrated) return; // the boot script already set the correct pre-hydration values
+    document.documentElement.dataset.hydrated = "true";
     document.documentElement.dataset.mode = mode;
     document.documentElement.dataset.motion = motionEnabled ? "on" : "off";
   }, [mode, motionEnabled, hydrated]);
@@ -70,9 +70,7 @@ export function ExperienceProvider({ children }: { children: React.ReactNode }) 
 
   return (
     <ExperienceContext.Provider value={value}>
-      <LazyMotion features={domAnimation} strict>
-        <MotionConfig reducedMotion={motionEnabled ? "never" : "always"}>{children}</MotionConfig>
-      </LazyMotion>
+      {children}
     </ExperienceContext.Provider>
   );
 }

@@ -2,14 +2,16 @@
 
 import "lenis/dist/lenis.css";
 
-import Lenis from "lenis";
+import type Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
+import { useHasFinePointer } from "@/hooks/use-media-query";
 import { useMotionEnabled } from "./experience-provider";
 
 /**
- * Lenis smooth scrolling (explorer mode only — native scroll under reduced motion / recruiter mode).
+ * Lenis smooth scrolling for mouse/trackpad in explorer mode. Touch screens, reduced motion and
+ * recruiter mode keep native scrolling and never download it.
  * The instance is published on a module-level ref so lazily-loaded GSAP scenes can sync
  * ScrollTrigger with it (see `gsap-loader.ts`).
  */
@@ -25,15 +27,24 @@ export function onLenisChange(cb: (lenis: Lenis | null) => void): () => void {
 }
 
 export function SmoothScroll() {
-  const enabled = useMotionEnabled();
+  const motionEnabled = useMotionEnabled();
+  const finePointer = useHasFinePointer();
+  const enabled = motionEnabled && finePointer;
   const pathname = usePathname();
 
   useEffect(() => {
     if (!enabled) return;
-    const lenis = new Lenis({ autoRaf: true, lerp: 0.1, wheelMultiplier: 1, anchors: true });
-    lenisInstance = lenis;
-    listeners.forEach((cb) => cb(lenis));
+    let cancelled = false;
+    let lenis: Lenis | null = null;
+    void import("lenis").then(({ default: LenisScroll }) => {
+      if (cancelled) return;
+      lenis = new LenisScroll({ autoRaf: true, lerp: 0.1, wheelMultiplier: 1, anchors: true });
+      lenisInstance = lenis;
+      listeners.forEach((cb) => cb(lenis));
+    });
     return () => {
+      cancelled = true;
+      if (!lenis) return;
       lenis.destroy();
       lenisInstance = null;
       listeners.forEach((cb) => cb(null));

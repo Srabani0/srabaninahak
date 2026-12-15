@@ -17,6 +17,5 @@ export interface SearchIndex {
     email: string;
     whatsappNumber: string;
     whatsappMessage: string;
-    resumeUrl: string | null;
   };
 }

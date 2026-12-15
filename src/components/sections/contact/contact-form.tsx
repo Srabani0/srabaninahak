@@ -6,8 +6,11 @@ import { RotateCcw, Send } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
+import { toast, Toaster } from "sonner";
+
 import { submitContactAction } from "@/app/(public)/contact/actions";
 import { useMotionEnabled } from "@/components/animations/experience-provider";
+import { MotionScope } from "@/components/animations/motion-scope";
 import { Magnetic } from "@/components/animations/magnetic";
 import { SocialIcon } from "@/components/layout/social-icon";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -81,6 +84,7 @@ export function ContactForm({ ownerWhatsapp, ownerWhatsappMessage }: { ownerWhat
         await new Promise((r) => setTimeout(r, 1300));
         setFlying(false);
       }
+      toast.success(`Message sent. Thanks, ${result.firstName}!`);
       setSuccess({ firstName: result.firstName, whatsapp: result.whatsapp });
       reset(empty);
       turnstile.current?.reset();
@@ -95,159 +99,162 @@ export function ContactForm({ ownerWhatsapp, ownerWhatsappMessage }: { ownerWhat
   });
 
   return (
-    <div className="relative">
-      <AnimatePresence mode="wait" initial={false}>
-        {success ? (
-          <m.div
-            key="sent"
-            initial={motionOn ? { opacity: 0, y: 24, rotate: -1.5 } : false}
-            animate={{ opacity: 1, y: 0, rotate: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ type: "spring", stiffness: 220, damping: 22 }}
-            className="relative overflow-hidden rounded-[2rem] border-2 border-fg bg-surface p-8 text-center shadow-ink sm:p-12"
-          >
-            <SentStamp />
-            <h2 ref={successHeading} tabIndex={-1} className="mt-6 text-3xl font-bold outline-none sm:text-4xl">
-              Sent! Thanks, {success.firstName}.
-            </h2>
-            <p role="status" className="mx-auto mt-3 max-w-md text-muted">
-              Your message is in my inbox. A confirmation is on its way to your email, and I&apos;ll reply
-              {success.whatsapp ? " on WhatsApp" : ""} within two working days.
-            </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Button variant="outline" onClick={() => setSuccess(null)}>
-                <RotateCcw aria-hidden /> Send another
-              </Button>
-              {success.whatsapp && ownerWhatsapp && (
-                <a href={whatsappLink(ownerWhatsapp, ownerWhatsappMessage)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "ink" })}>
-                  <SocialIcon platform="whatsapp" className="size-4" /> Say hi on WhatsApp now
-                </a>
-              )}
-            </div>
-          </m.div>
-        ) : (
-          <m.form
-            key="form"
-            onSubmit={onSubmit}
-            noValidate
-            exit={motionOn ? { opacity: 0, scale: 0.97 } : undefined}
-            aria-describedby={serverError ? errorId : undefined}
-            className="relative rounded-[2rem] border-2 border-fg bg-surface p-6 shadow-ink sm:p-10"
-          >
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <Label htmlFor="contact-name">Your name</Label>
-                <Input autoComplete="name" placeholder="Ada Lovelace" {...field("name")} />
-                <FieldError id="contact-name-error" message={errors.name?.message} />
-              </div>
-              <div>
-                <Label htmlFor="contact-email">Email</Label>
-                <Input type="email" autoComplete="email" inputMode="email" placeholder="you@yourmail.com" {...field("email")} />
-                <FieldError id="contact-email-error" message={errors.email?.message} />
-              </div>
-              <div className="sm:col-span-2">
-                <Label htmlFor="contact-subject">
-                  Subject <span className="font-normal text-muted">(optional)</span>
-                </Label>
-                <Input placeholder="Internship, freelance project, collaboration…" {...field("subject")} />
-                <FieldError id="contact-subject-error" message={errors.subject?.message} />
-              </div>
-              <div className="sm:col-span-2">
-                <div className="flex items-baseline justify-between">
-                  <Label htmlFor="contact-message">Message</Label>
-                  <span className={cn("font-mono text-[11px]", message.length > MESSAGE_MAX ? "text-[#b3301a]" : "text-muted")} aria-hidden>
-                    {message.length}/{MESSAGE_MAX}
-                  </span>
-                </div>
-                <textarea
-                  id="contact-message"
-                  rows={6}
-                  placeholder="Tell me about the idea, the role or the rough sketch…"
-                  aria-invalid={errors.message ? true : undefined}
-                  aria-describedby={errors.message ? "contact-message-error" : undefined}
-                  className={textareaClass}
-                  {...register("message")}
-                />
-                <FieldError id="contact-message-error" message={errors.message?.message} />
-              </div>
-
-              {/* Prefer WhatsApp? */}
-              <div className="sm:col-span-2">
-                <Controller
-                  control={control}
-                  name="preferWhatsapp"
-                  render={({ field: f }) => (
-                    <label className="flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-dashed border-line p-4 transition-colors hover:border-fg/50 has-[:checked]:border-solid has-[:checked]:border-[#25D366] has-[:checked]:bg-[#25D366]/10">
-                      <input
-                        type="checkbox"
-                        checked={Boolean(f.value)}
-                        onChange={(e) => {
-                          f.onChange(e.target.checked);
-                          if (!e.target.checked) setValue("phone", "", { shouldValidate: false });
-                        }}
-                        className="mt-1 size-4 accent-[#25D366]"
-                      />
-                      <span>
-                        <span className="flex items-center gap-2 font-semibold">
-                          <SocialIcon platform="whatsapp" className="size-4" /> Prefer WhatsApp?
-                        </span>
-                        <span className="block text-sm text-muted">I&apos;ll reply there instead of email.</span>
-                      </span>
-                    </label>
-                  )}
-                />
-                <AnimatePresence initial={false}>
-                  {preferWhatsapp && (
-                    <m.div
-                      initial={motionOn ? { height: 0, opacity: 0 } : false}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={motionOn ? { height: 0, opacity: 0 } : undefined}
-                      className="overflow-hidden"
-                    >
-                      <div className="pt-4">
-                        <Label htmlFor="contact-phone">WhatsApp number</Label>
-                        <Input type="tel" autoComplete="tel" inputMode="tel" placeholder="+91 98765 43210" {...field("phone")} />
-                        <FieldError id="contact-phone-error" message={errors.phone?.message} />
-                      </div>
-                    </m.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            </div>
-
-            {/* Honeypot: off-screen, skipped by keyboard and screen readers, irresistible to bots. */}
-            <div aria-hidden className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
-              <label htmlFor="contact-website">Website</label>
-              <input id="contact-website" type="text" tabIndex={-1} autoComplete="off" {...register("website")} />
-            </div>
-
-            {TURNSTILE_SITE_KEY && (
-              <div className="mt-6">
-                <Turnstile ref={turnstile} siteKey={TURNSTILE_SITE_KEY} onToken={setToken} />
-              </div>
-            )}
-
-            {serverError && (
-              <p id={errorId} role="alert" className="mt-6 rounded-xl border-2 border-[#d93a1f] bg-[#d93a1f]/10 px-4 py-3 text-sm font-medium text-[#8f2613] dark:text-[#ff8a73]">
-                {serverError}
+    <MotionScope>
+      <div className="relative">
+        <Toaster position="top-center" />
+        <AnimatePresence mode="wait" initial={false}>
+          {success ? (
+            <m.div
+              key="sent"
+              initial={motionOn ? { opacity: 0, y: 24, rotate: -1.5 } : false}
+              animate={{ opacity: 1, y: 0, rotate: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ type: "spring", stiffness: 220, damping: 22 }}
+              className="relative overflow-hidden rounded-[2rem] border-2 border-fg bg-surface p-8 text-center shadow-ink sm:p-12"
+            >
+              <SentStamp />
+              <h2 ref={successHeading} tabIndex={-1} className="mt-6 text-3xl font-bold outline-none sm:text-4xl">
+                Sent! Thanks, {success.firstName}.
+              </h2>
+              <p role="status" className="mx-auto mt-3 max-w-md text-muted">
+                Your message is in my inbox. A confirmation is on its way to your email, and I&apos;ll reply
+                {success.whatsapp ? " on WhatsApp" : ""} within two working days.
               </p>
-            )}
-
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-              <p className="max-w-xs text-xs text-muted">Your details are only used to reply to you — never shared, never added to a list.</p>
-              <Magnetic>
-                <Button type="submit" size="lg" loading={pending && !flying} data-cursor="Send" className="group">
-                  {!(pending && !flying) && <Send className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />}
-                  {pending ? "Sending…" : "Send message"}
+              <div className="mt-8 flex flex-wrap justify-center gap-3">
+                <Button variant="outline" onClick={() => setSuccess(null)}>
+                  <RotateCcw aria-hidden /> Send another
                 </Button>
-              </Magnetic>
-            </div>
-          </m.form>
-        )}
-      </AnimatePresence>
+                {success.whatsapp && ownerWhatsapp && (
+                  <a href={whatsappLink(ownerWhatsapp, ownerWhatsappMessage)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "ink" })}>
+                    <SocialIcon platform="whatsapp" className="size-4" /> Say hi on WhatsApp now
+                  </a>
+                )}
+              </div>
+            </m.div>
+          ) : (
+            <m.form
+              key="form"
+              onSubmit={onSubmit}
+              noValidate
+              exit={motionOn ? { opacity: 0, scale: 0.97 } : undefined}
+              aria-describedby={serverError ? errorId : undefined}
+              className="relative rounded-[2rem] border-2 border-fg bg-surface p-6 shadow-ink sm:p-10"
+            >
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <Label htmlFor="contact-name">Your name</Label>
+                  <Input autoComplete="name" placeholder="Ada Lovelace" {...field("name")} />
+                  <FieldError id="contact-name-error" message={errors.name?.message} />
+                </div>
+                <div>
+                  <Label htmlFor="contact-email">Email</Label>
+                  <Input type="email" autoComplete="email" inputMode="email" placeholder="you@yourmail.com" {...field("email")} />
+                  <FieldError id="contact-email-error" message={errors.email?.message} />
+                </div>
+                <div className="sm:col-span-2">
+                  <Label htmlFor="contact-subject">
+                    Subject <span className="font-normal text-muted">(optional)</span>
+                  </Label>
+                  <Input placeholder="Internship, freelance project, collaboration…" {...field("subject")} />
+                  <FieldError id="contact-subject-error" message={errors.subject?.message} />
+                </div>
+                <div className="sm:col-span-2">
+                  <div className="flex items-baseline justify-between">
+                    <Label htmlFor="contact-message">Message</Label>
+                    <span className={cn("font-mono text-xs", message.length > MESSAGE_MAX ? "text-[#b3301a]" : "text-muted")} aria-hidden>
+                      {message.length}/{MESSAGE_MAX}
+                    </span>
+                  </div>
+                  <textarea
+                    id="contact-message"
+                    rows={6}
+                    placeholder="Tell me about the idea, the role or the rough sketch…"
+                    aria-invalid={errors.message ? true : undefined}
+                    aria-describedby={errors.message ? "contact-message-error" : undefined}
+                    className={textareaClass}
+                    {...register("message")}
+                  />
+                  <FieldError id="contact-message-error" message={errors.message?.message} />
+                </div>
 
-      <AnimatePresence>{flying && <PaperPlane key="plane" />}</AnimatePresence>
-    </div>
+                {/* Prefer WhatsApp? */}
+                <div className="sm:col-span-2">
+                  <Controller
+                    control={control}
+                    name="preferWhatsapp"
+                    render={({ field: f }) => (
+                      <label className="flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-dashed border-line p-4 transition-colors hover:border-fg/50 has-[:checked]:border-solid has-[:checked]:border-[#25D366] has-[:checked]:bg-[#25D366]/10">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(f.value)}
+                          onChange={(e) => {
+                            f.onChange(e.target.checked);
+                            if (!e.target.checked) setValue("phone", "", { shouldValidate: false });
+                          }}
+                          className="mt-1 size-4 accent-[#25D366]"
+                        />
+                        <span>
+                          <span className="flex items-center gap-2 font-semibold">
+                            <SocialIcon platform="whatsapp" className="size-4" /> Prefer WhatsApp?
+                          </span>
+                          <span className="block text-sm text-muted">I&apos;ll reply there instead of email.</span>
+                        </span>
+                      </label>
+                    )}
+                  />
+                  <AnimatePresence initial={false}>
+                    {preferWhatsapp && (
+                      <m.div
+                        initial={motionOn ? { height: 0, opacity: 0 } : false}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={motionOn ? { height: 0, opacity: 0 } : undefined}
+                        className="overflow-hidden"
+                      >
+                        <div className="pt-4">
+                          <Label htmlFor="contact-phone">WhatsApp number</Label>
+                          <Input type="tel" autoComplete="tel" inputMode="tel" placeholder="+91 98765 43210" {...field("phone")} />
+                          <FieldError id="contact-phone-error" message={errors.phone?.message} />
+                        </div>
+                      </m.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </div>
+
+              {/* Honeypot: off-screen, skipped by keyboard and screen readers, irresistible to bots. */}
+              <div aria-hidden className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
+                <label htmlFor="contact-website">Website</label>
+                <input id="contact-website" type="text" tabIndex={-1} autoComplete="off" {...register("website")} />
+              </div>
+
+              {TURNSTILE_SITE_KEY && (
+                <div className="mt-6">
+                  <Turnstile ref={turnstile} siteKey={TURNSTILE_SITE_KEY} onToken={setToken} />
+                </div>
+              )}
+
+              {serverError && (
+                <p id={errorId} role="alert" className="mt-6 rounded-xl border-2 border-[#d93a1f] bg-[#d93a1f]/10 px-4 py-3 text-sm font-medium text-[#8f2613] dark:text-[#ff8a73]">
+                  {serverError}
+                </p>
+              )}
+
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+                <p className="max-w-xs text-xs text-muted">Your details are only used to reply to you — never shared, never added to a list.</p>
+                <Magnetic>
+                  <Button type="submit" size="lg" loading={pending && !flying} data-cursor="Send" className="group">
+                    {!(pending && !flying) && <Send className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />}
+                    {pending ? "Sending…" : "Send message"}
+                  </Button>
+                </Magnetic>
+              </div>
+            </m.form>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>{flying && <PaperPlane key="plane" />}</AnimatePresence>
+      </div>
+    </MotionScope>
   );
 }
 

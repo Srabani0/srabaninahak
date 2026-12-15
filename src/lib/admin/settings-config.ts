@@ -29,6 +29,7 @@ export const SETTINGS_SECTIONS: (Section & { id: string })[] = [
     fields: [
       { name: "aboutShort", label: "Short bio", kind: "textarea", rows: 3, max: 600, full: true, help: "Used on the home page, résumé page and in search results." },
       { name: "aboutLong", label: "Full story", kind: "richtext" },
+      { name: "lookingFor", label: "What I’m looking for", kind: "text", max: 200, full: true, help: "Shown in the hero and the recruiter summary." },
       { name: "location", label: "Location", kind: "text", max: 120 },
       {
         name: "availability",
@@ -51,8 +52,8 @@ export const SETTINGS_SECTIONS: (Section & { id: string })[] = [
           { name: "institution", label: "Institution", kind: "text", required: true, max: 160 },
           { name: "degree", label: "Degree", kind: "text", required: true, max: 120 },
           { name: "field", label: "Field", kind: "text", max: 120 },
-          { name: "start", label: "Start year", kind: "text", required: true, max: 10 },
-          { name: "end", label: "End year", kind: "text", max: 10 },
+          { name: "start", label: "Start", kind: "text", required: true, max: 20, placeholder: "Jul 2024" },
+          { name: "end", label: "End", kind: "text", max: 20, placeholder: "Jul 2028" },
           { name: "current", label: "Currently studying", kind: "boolean" },
           { name: "description", label: "Description", kind: "textarea", max: 400 },
         ],
@@ -117,6 +118,7 @@ export const SETTINGS_SECTIONS: (Section & { id: string })[] = [
       {
         name: "socials",
         label: "Social links",
+        help: "Used in the footer, contact page and résumé. Only links you add here show an icon — leave Instagram out to hide it.",
         kind: "repeater",
         itemLabel: "Link",
         max: 12,
@@ -154,7 +156,20 @@ export const SETTINGS_SECTIONS: (Section & { id: string })[] = [
   {
     id: "creative",
     title: "Creative (Be Creative)",
+    description: "The Creative page only appears in the menus once it has a post below or a photo in the library’s creative section.",
     fields: [
+      {
+        name: "creativePosts",
+        label: "Creative posts",
+        kind: "repeater",
+        itemLabel: "Post",
+        max: 24,
+        fields: [
+          { name: "image", label: "Image", kind: "image", folder: "creative" },
+          { name: "caption", label: "Caption", kind: "text", max: 200 },
+          { name: "url", label: "Link (optional)", kind: "url" },
+        ],
+      },
       {
         name: "creative",
         label: "Creative block",

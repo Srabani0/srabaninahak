@@ -9,60 +9,36 @@ type SplitTag = "h1" | "h2" | "h3" | "p" | "span" | "div";
 interface SplitTextProps {
   text: string;
   as?: SplitTag;
-  /** Split by word (default) or by character (characters stay grouped per word so lines wrap correctly). */
-  by?: "word" | "char";
   className?: string;
-  /** Seconds before the first unit starts. */
+  /** Seconds before the first word starts. */
   delay?: number;
-  /** Milliseconds between units. */
+  /** Milliseconds between words. */
   stagger?: number;
   immediate?: boolean;
 }
 
 /**
- * Text that rises line-by-line out of a mask. The full string stays in an sr-only span
- * (screen readers never hear split fragments); the visual copy is aria-hidden.
+ * Text that rises word by word out of a mask. The words are the real, only copy of the text
+ * (whole words separated by real spaces), so screen readers, search engines and copy-paste get it
+ * exactly once. With motion off — recruiter mode, reduced motion, no JS — it is plain text.
  */
-export function SplitText({ text, as: Tag = "span", by = "word", className, delay = 0, stagger, immediate }: SplitTextProps) {
+export function SplitText({ text, as: Tag = "span", className, delay = 0, stagger = 35, immediate }: SplitTextProps) {
   const ref = useRef<HTMLElement>(null);
-  useRevealOnView(ref, { immediate, amount: 0.3 });
+  useRevealOnView(ref, { immediate, amount: 0.1, rootMargin: "0px" });
 
   const words = text.split(/\s+/).filter(Boolean);
-  let i = 0;
-
   return (
-    <Tag
-      ref={ref as React.RefObject<never>}
-      data-split=""
-      className={className}
-      style={
-        {
-          "--split-delay": `${delay}s`,
-          "--split-stagger": `${stagger ?? (by === "char" ? 22 : 55)}ms`,
-        } as React.CSSProperties
-      }
-    >
-      <span className="sr-only">{text}</span>
-      <span aria-hidden>
-        {words.map((word, w) => (
-          <Fragment key={`${word}-${w}`}>
-            <span className="split-mask">
-              {by === "word" ? (
-                <span className="split-unit" style={{ "--i": i++ } as React.CSSProperties}>
-                  {word}
-                </span>
-              ) : (
-                Array.from(word).map((ch, c) => (
-                  <span key={c} className="split-unit" style={{ "--i": i++ } as React.CSSProperties}>
-                    {ch}
-                  </span>
-                ))
-              )}
+    <Tag ref={ref as React.RefObject<never>} data-split="" className={className} style={{ "--split-delay": `${delay}s`, "--split-stagger": `${stagger}ms` } as React.CSSProperties}>
+      {words.map((word, i) => (
+        <Fragment key={`${word}-${i}`}>
+          <span className="split-mask">
+            <span className="split-unit" style={{ "--i": i } as React.CSSProperties}>
+              {word}
             </span>
-            {w < words.length - 1 && " "}
-          </Fragment>
-        ))}
-      </span>
+          </span>
+          {i < words.length - 1 && " "}
+        </Fragment>
+      ))}
     </Tag>
   );
 }

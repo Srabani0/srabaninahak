@@ -11,3 +11,8 @@ next-env.d.ts
 !.env.example
 .vercel
 .DS_Store
+
+# db:content output and local test images
+content-plan.json
+content-diff.md
+public/local-images

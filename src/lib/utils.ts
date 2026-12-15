@@ -31,6 +31,19 @@ export function formatDate(value: string | Date | null | undefined): string {
   return d ? `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}` : "";
 }
 
+/**
+ * Event dates are often only known to the month and are then stored on the 1st:
+ * "2026-01-01" → "Jan 2026", "2025-03-04" → "4 Mar 2025".
+ */
+export function formatEventDate(value: string | null | undefined): string {
+  return value?.endsWith("-01") ? formatMonthYear(value) : formatDate(value);
+}
+
+/** "Jul 2024 – Jul 2028". An expected end date is shown even while studying. */
+export function educationDates(e: { start: string; end?: string; current?: boolean }): string {
+  return [e.start, e.end || (e.current ? "Present" : "")].filter(Boolean).join(" – ");
+}
+
 /** Lowercase, ASCII, dash-separated slug. */
 export function slugify(input: string): string {
   return input

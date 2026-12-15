@@ -1,20 +1,22 @@
 import type { AchievementOutcome } from "@/types/content";
 
-type Level = "college" | "university" | "state" | "national" | "international";
+type Level = "college" | "institution" | "inter_college" | "university" | "district" | "state" | "national" | "international";
 
 export const OUTCOME_RANK: Record<AchievementOutcome, number> = {
   winner: 0,
-  finalist: 1,
-  selected: 2,
-  organizer: 3,
-  participant: 4,
-  applicant: 5,
+  runner_up: 1,
+  finalist: 2,
+  selected: 3,
+  organizer: 4,
+  participant: 5,
+  applicant: 6,
 };
 
-export const LEVEL_RANK: Record<Level, number> = { international: 0, national: 1, state: 2, university: 3, college: 4 };
+export const LEVEL_RANK: Record<Level, number> = { international: 0, national: 1, state: 2, district: 3, university: 4, inter_college: 5, institution: 6, college: 7 };
 
 export const OUTCOME_LABEL: Record<AchievementOutcome, string> = {
   winner: "Winner",
+  runner_up: "2nd place",
   finalist: "Finalist",
   selected: "Selected",
   organizer: "Organiser",
@@ -24,11 +26,17 @@ export const OUTCOME_LABEL: Record<AchievementOutcome, string> = {
 
 export const LEVEL_LABEL: Record<Level, string> = {
   college: "College level",
+  institution: "Institution level",
+  inter_college: "Inter-college",
   university: "University level",
+  district: "District level",
   state: "State level",
   national: "National level",
   international: "International",
 };
+
+/** Applications still waiting for a result are listed apart from actual results. */
+export const isInProgress = (a: { outcome: AchievementOutcome }) => a.outcome === "applicant";
 
 /** Actual results first: wins → finalists → … → applications; then bigger stage; then newest. */
 export function compareAchievements(

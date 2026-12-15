@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 import { getSiteSettings } from "@/db/queries/settings";
+import { isCloudinaryUrl } from "@/lib/cloudinary/loader";
 import { siteUrl } from "@/lib/site";
 
 export const OG_SIZE = { width: 1200, height: 630 };
@@ -33,18 +34,49 @@ export interface OgInput {
   subtitle?: string | null;
   /** Small chip on the right, e.g. "National level". */
   badge?: string | null;
+  /** Real screenshot. When given (and reachable) it fills the card, with the title on a strip below. */
+  imageUrl?: string | null;
+}
+
+/** 1200×630 JPEG of a Cloudinary image as a data URI; null when it isn't Cloudinary or can't be fetched. */
+async function loadShot(url: string | null | undefined): Promise<string | null> {
+  if (!url || !isCloudinaryUrl(url)) return null;
+  const [base, rest] = url.split("/upload/", 2) as [string, string];
+  try {
+    const res = await fetch(`${base}/upload/c_fill,g_north,w_1200,h_630,f_jpg,q_80/${rest}`);
+    if (!res.ok) return null;
+    return `data:image/jpeg;base64,${Buffer.from(await res.arrayBuffer()).toString("base64")}`;
+  } catch {
+    return null;
+  }
 }
 
 /**
  * Branded "sketch → code" Open Graph card: paper, dot grid, ink card with offset shadow,
  * handwritten kicker and a hand-drawn underline in the admin-chosen accent colour.
  */
-export async function renderOgImage({ kicker, title, subtitle, badge }: OgInput): Promise<ImageResponse> {
-  const [fonts, settings] = await Promise.all([loadFonts(), getSiteSettings().catch(() => null)]);
+export async function renderOgImage({ kicker, title, subtitle, badge, imageUrl }: OgInput): Promise<ImageResponse> {
+  const [fonts, settings, shot] = await Promise.all([loadFonts(), getSiteSettings().catch(() => null), loadShot(imageUrl)]);
   const accent = settings?.accentColor && HEX.test(settings.accentColor) ? settings.accentColor : "#FF5A3C";
   const owner = settings?.ownerName?.replace(/\s*\[.*?\]\s*/g, " ").trim() || "Srabani";
   const host = siteUrl.replace(/^https?:\/\//, "");
   const titleSize = title.length > 60 ? 54 : title.length > 36 ? 66 : 80;
+
+  if (shot) {
+    return new ImageResponse(
+      (
+        <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", backgroundColor: "#1A1A1A", fontFamily: "Syne" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- satori markup, never reaches the DOM */}
+          <img src={shot} width={1200} height={630} style={{ position: "absolute", top: 0, left: 0 }} />
+          <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "26px 48px", backgroundColor: "#FFFDF8", borderTop: `10px solid ${accent}`, color: "#1A1A1A" }}>
+            <span style={{ display: "flex", fontSize: title.length > 30 ? 40 : 52, fontWeight: 700, letterSpacing: -1 }}>{title}</span>
+            <span style={{ display: "flex", fontSize: 24, color: "#5B5750" }}>by {owner}</span>
+          </div>
+        </div>
+      ),
+      { ...OG_SIZE, fonts },
+    );
+  }
 
   return new ImageResponse(
     (

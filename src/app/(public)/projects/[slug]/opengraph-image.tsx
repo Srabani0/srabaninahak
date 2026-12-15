@@ -13,5 +13,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     title: data?.project.title ?? "Project",
     subtitle: data?.project.summary,
     badge: data?.project.category,
+    imageUrl: data?.project.coverImageUrl,
   });
 }

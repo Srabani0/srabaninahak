@@ -1,17 +1,21 @@
 import Link from "next/link";
 
 import type { SiteSettings } from "@/db/schema";
-import { mainNav, moreNav } from "@/lib/site";
+import type { NavItem } from "@/lib/site";
 import { formatDate } from "@/lib/utils";
 import { SocialIcon } from "./social-icon";
 
 interface FooterProps {
+  /** Only sections that have real content (see getNavigation). */
+  main: NavItem[];
+  more: NavItem[];
   settings: Pick<SiteSettings, "ownerName" | "email" | "socials" | "availabilityNote">;
   lastUpdated: string | null;
 }
 
-export function Footer({ settings, lastUpdated }: FooterProps) {
-  const year = new Date().getFullYear();
+export function Footer({ settings, lastUpdated, main, more }: FooterProps) {
+  // Follows the content, so a cached page can't disagree with the visitor's clock.
+  const year = new Date(lastUpdated ?? Date.now()).getFullYear();
   return (
     <footer className="mt-32 border-t border-line">
       <div className="container-page grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr]">
@@ -47,7 +51,7 @@ export function Footer({ settings, lastUpdated }: FooterProps) {
         <nav aria-label="Footer — main">
           <p className="font-mono text-xs uppercase tracking-widest text-muted">Explore</p>
           <ul className="mt-4 space-y-2">
-            {mainNav.map((l) => (
+            {main.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="text-sm hover:text-accent-ink">
                   {l.label}
@@ -59,7 +63,7 @@ export function Footer({ settings, lastUpdated }: FooterProps) {
         <nav aria-label="Footer — more">
           <p className="font-mono text-xs uppercase tracking-widest text-muted">More</p>
           <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2">
-            {moreNav.map((l) => (
+            {more.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="text-sm hover:text-accent-ink">
                   {l.label}
@@ -69,7 +73,7 @@ export function Footer({ settings, lastUpdated }: FooterProps) {
           </ul>
         </nav>
       </div>
-      <div className="container-page flex flex-col gap-2 border-t border-line py-6 font-mono text-xs text-muted sm:flex-row sm:justify-between">
+      <div className="container-page flex flex-col gap-2 border-t border-line pb-20 pt-6 sm:py-6 sm:pr-24 font-mono text-xs text-muted sm:flex-row sm:justify-between">
         <p>
           © {year} {settings.ownerName}. Sketched, then coded.
         </p>

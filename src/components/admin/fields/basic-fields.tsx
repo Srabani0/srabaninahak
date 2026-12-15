@@ -6,8 +6,10 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FieldError, Label } from "@/components/ui/label";
-import { emptyRepeaterItem, type Option, type SubField } from "@/lib/admin/fields";
+import { emptyRepeaterItem, type ImageValue, type Option, type SubField } from "@/lib/admin/fields";
 import { cn } from "@/lib/utils";
+
+import { ImageField } from "./asset-fields";
 
 export const textareaClass =
   "w-full rounded-xl border-2 border-line bg-surface px-4 py-3 text-[15px] leading-relaxed text-fg outline-none transition-[border-color,box-shadow] placeholder:text-muted/70 hover:border-fg/40 focus-visible:border-fg focus-visible:shadow-[3px_3px_0_0_var(--accent)] aria-[invalid=true]:border-[#d93a1f]";
@@ -152,18 +154,25 @@ export function SubFieldInput({
   value,
   onChange,
   error,
+  errors,
 }: {
   field: SubField;
   id: string;
   value: unknown;
   onChange: (v: unknown) => void;
   error?: string;
+  /** Nested errors, for image sub-fields (url / alt). */
+  errors?: { url?: string; alt?: string };
 }) {
   const describedBy = error ? `${id}-error` : undefined;
   let control: React.ReactNode;
   switch (field.kind) {
     case "boolean":
       return <Switch id={id} checked={Boolean(value)} onChange={onChange} label={field.label} />;
+    case "image":
+      return (
+        <ImageField id={id} label={field.label} help={field.help} folder={field.folder} withAlt value={(value as ImageValue | undefined) ?? { url: "", publicId: null, alt: "" }} onChange={onChange} errors={errors} />
+      );
     case "textarea":
       control = (
         <textarea id={id} rows={2} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} placeholder={field.placeholder} aria-invalid={error ? true : undefined} aria-describedby={describedBy} className={textareaClass} />
@@ -205,7 +214,9 @@ export function SubFieldInput({
   );
 }
 
-const wide = (f: SubField) => f.kind === "textarea" || f.kind === "tags";
+const wide = (f: SubField) => f.kind === "textarea" || f.kind === "tags" || f.kind === "image";
+
+const imageErrors = (errors: Record<string, string> | undefined, path: string) => ({ url: errors?.[`${path}.url`], alt: errors?.[`${path}.alt`] });
 
 /* ───────────────────────── Repeater ───────────────────────── */
 
@@ -265,6 +276,7 @@ export function Repeater({
                     value={item[f.name]}
                     onChange={(v) => onChange(value.map((it, j) => (j === i ? { ...it, [f.name]: v } : it)))}
                     error={errors?.[`${i}.${f.name}`]}
+                    errors={imageErrors(errors, `${i}.${f.name}`)}
                   />
                 </div>
               ))}
@@ -301,7 +313,7 @@ export function GroupInput({
     <div className="grid gap-4 rounded-2xl border-2 border-line p-4 sm:grid-cols-2">
       {fields.map((f) => (
         <div key={f.name} className={cn(wide(f) && "sm:col-span-2")}>
-          <SubFieldInput field={f} id={`${id}-${f.name}`} value={value[f.name]} onChange={(v) => onChange({ ...value, [f.name]: v })} error={errors?.[f.name]} />
+          <SubFieldInput field={f} id={`${id}-${f.name}`} value={value[f.name]} onChange={(v) => onChange({ ...value, [f.name]: v })} error={errors?.[f.name]} errors={imageErrors(errors, f.name)} />
         </div>
       ))}
     </div>

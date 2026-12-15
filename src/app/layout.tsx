@@ -11,15 +11,16 @@ import "./globals.css";
 const syne = Syne({ subsets: ["latin"], variable: "--font-syne", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const caveat = Caveat({ subsets: ["latin"], variable: "--font-caveat", display: "swap" });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap", preload: false });
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
 /**
  * Runs before first paint: decides whether motion is on (OS reduced-motion + stored recruiter mode)
- * so CSS "before" states never flash. Static string — no user input.
+ * so CSS "before" states never flash. If React hasn't hydrated within 3s (slow or failed JS), motion
+ * is switched off so nothing stays hidden. Static string — no user input.
  */
-const motionBootScript = `(function(){try{var d=document.documentElement,m=localStorage.getItem("sp:experience-mode"),r=matchMedia("(prefers-reduced-motion: reduce)").matches;d.dataset.mode=m==="recruiter"?"recruiter":"explorer";d.dataset.motion=!r&&m!=="recruiter"?"on":"off";}catch(e){}})();`;
+const motionBootScript = `(function(){try{var d=document.documentElement,m=localStorage.getItem("sp:experience-mode"),r=matchMedia("(prefers-reduced-motion: reduce)").matches;d.dataset.mode=m==="recruiter"?"recruiter":"explorer";d.dataset.motion=!r&&m!=="recruiter"?"on":"off";setTimeout(function(){if(!d.dataset.hydrated)d.dataset.motion="off";},3000);}catch(e){}})();`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();

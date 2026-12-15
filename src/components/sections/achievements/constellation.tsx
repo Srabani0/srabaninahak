@@ -5,11 +5,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useMotionEnabled } from "@/components/animations/experience-provider";
 import type { Achievement } from "@/db/schema";
-import { cn, formatDate } from "@/lib/utils";
+import { LEVEL_LABEL } from "@/lib/achievements";
+import { cn, formatEventDate } from "@/lib/utils";
 
 export type ConstellationStar = Pick<Achievement, "slug" | "title" | "date" | "level" | "category" | "organizer">;
 
-const LEVEL_RADIUS: Record<Achievement["level"], number> = { college: 3.2, state: 4.6, national: 6.2, international: 7.6 };
+const LEVEL_RADIUS: Record<Achievement["level"], number> = { college: 3.2, institution: 3.4, inter_college: 3.6, university: 4, district: 4.3, state: 4.8, national: 6.2, international: 7.6 };
 const PALETTE = ["#FF5A3C", "#5EEAD4", "#FDE68A", "#C4B5FD", "#F9A8D4", "#ECE8DF"];
 
 /** Deterministic 0..1 pseudo-random from a string (stable layout between renders/visits). */
@@ -194,7 +195,7 @@ export function Constellation({ stars }: { stars: ConstellationStar[] }) {
               <Link
                 href={`/achievements/${s.slug}`}
                 data-cursor="View"
-                aria-label={`${s.title} — ${s.level} level, ${formatDate(s.date)}`}
+                aria-label={`${s.title} — ${LEVEL_LABEL[s.level]}, ${formatEventDate(s.date)}`}
                 onMouseEnter={() => setHovered(s.slug)}
                 onMouseLeave={() => setHovered((h) => (h === s.slug ? null : h))}
                 onFocus={() => setHovered(s.slug)}
@@ -202,6 +203,11 @@ export function Constellation({ stars }: { stars: ConstellationStar[] }) {
                 className="absolute size-10 -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-[#ECE8DF]"
                 style={{ left: s.x, top: s.y }}
               />
+              {size.w >= 640 && hovered !== s.slug && (
+                <span aria-hidden className="pointer-events-none absolute w-40 -translate-x-1/2 text-center text-xs leading-snug text-[#ECE8DF]/85" style={{ left: s.x, top: s.y + 16 }}>
+                  {s.title.length > 48 ? `${s.title.slice(0, 46)}…` : s.title}
+                </span>
+              )}
             </li>
           ))}
         </ul>
@@ -222,11 +228,11 @@ export function Constellation({ stars }: { stars: ConstellationStar[] }) {
             )}
             style={{ left: active.x, top: active.y }}
           >
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em]" style={{ color: active.color }}>
-              {active.level} level · {active.category}
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em]" style={{ color: active.color }}>
+              {LEVEL_LABEL[active.level]} · {active.category}
             </p>
             <p className="mt-1 font-display text-base font-bold leading-snug">{active.title}</p>
-            <p className="mt-1 text-[#ECE8DF]/70">{[active.organizer, formatDate(active.date)].filter(Boolean).join(" · ")}</p>
+            <p className="mt-1 text-[#ECE8DF]/70">{[active.organizer, formatEventDate(active.date)].filter(Boolean).join(" · ")}</p>
             <p className="mt-2 font-hand text-lg text-[#FDE68A]">click to open ✶</p>
           </div>
         )}

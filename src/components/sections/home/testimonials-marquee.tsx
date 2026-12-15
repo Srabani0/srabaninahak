@@ -21,7 +21,13 @@ export function TestimonialsMarquee({ items }: { items: Testimonial[] }) {
                   </span>
                 )}
                 <span>
-                  <span className="block font-semibold">{t.name}</span>
+                  {t.linkedinUrl ? (
+                    <a href={t.linkedinUrl} target="_blank" rel="noopener noreferrer" tabIndex={i >= items.length ? -1 : undefined} className="block font-semibold underline decoration-accent decoration-2 underline-offset-4">
+                      {t.name}
+                    </a>
+                  ) : (
+                    <span className="block font-semibold">{t.name}</span>
+                  )}
                   <span className="block text-sm text-muted">{[t.role, t.company].filter(Boolean).join(" · ")}</span>
                 </span>
               </figcaption>

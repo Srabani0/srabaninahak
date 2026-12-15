@@ -26,7 +26,8 @@ export type SubField =
   | (Base & { kind: "number"; min?: number; max?: number; required?: boolean })
   | (Base & { kind: "boolean" })
   | (Base & { kind: "select"; options: Option[] })
-  | (Base & { kind: "tags"; placeholder?: string });
+  | (Base & { kind: "tags"; placeholder?: string })
+  | (Base & { kind: "image"; folder: string });
 
 export type Field =
   | (Base & { kind: "text"; required?: boolean; max?: number; placeholder?: string; nullable?: boolean })
@@ -35,7 +36,7 @@ export type Field =
   | (Base & { kind: "email"; required?: boolean })
   | (Base & { kind: "slug"; from: string; prefix: string })
   | (Base & { kind: "date"; required?: boolean })
-  | (Base & { kind: "number"; min?: number; max?: number; required?: boolean })
+  | (Base & { kind: "number"; min?: number; max?: number; required?: boolean; nullable?: boolean })
   | (Base & { kind: "boolean"; description?: string })
   | (Base & { kind: "select"; options: Option[]; required?: boolean })
   | (Base & { kind: "color" })
@@ -117,6 +118,13 @@ function subFieldSchema(f: SubField): z.ZodType {
       return z.enum(f.options.map((o) => o.value) as [string, ...string[]]);
     case "tags":
       return z.array(z.string().trim().min(1).max(80)).max(50);
+    case "image":
+      return z
+        .object({ url: z.string().trim().max(2000), publicId: z.string().nullable(), alt: z.string().trim().max(300) })
+        .superRefine((v, ctx) => {
+          if (v.url && !SAFE_URL.test(v.url)) ctx.addIssue({ code: "custom", message: "Invalid image URL", path: ["url"] });
+          if (v.url && !v.alt) ctx.addIssue({ code: "custom", message: "Alt text is required — describe the image for screen readers", path: ["alt"] });
+        });
   }
 }
 
@@ -146,12 +154,15 @@ function fieldSchema(f: Field): z.ZodType {
         .string()
         .refine((v) => (f.required ? v.length > 0 : true), `${f.label} is required`)
         .refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v), "Use a valid date");
-    case "number":
-      return z.coerce
+    case "number": {
+      const n = z.coerce
         .number({ message: `${f.label} must be a number` })
         .int()
         .min(f.min ?? -1e9, `Minimum is ${f.min}`)
         .max(f.max ?? 1e9, `Maximum is ${f.max}`);
+      // Nullable numbers stay empty in the form ("") and become NULL in the database.
+      return f.nullable ? z.union([z.literal(""), n]) : n;
+    }
     case "boolean":
       return z.boolean();
     case "select":
@@ -216,6 +227,8 @@ function emptySub(f: SubField): unknown {
       return f.options[0]?.value ?? "";
     case "tags":
       return [];
+    case "image":
+      return { url: "", publicId: null, alt: "" } satisfies ImageValue;
     default:
       return "";
   }
@@ -230,6 +243,10 @@ function subFromStored(f: SubField, v: unknown): unknown {
   if (f.kind === "number") return typeof v === "number" ? v : Number(v) || 0;
   if (f.kind === "boolean") return Boolean(v);
   if (f.kind === "tags") return Array.isArray(v) ? v.map(String) : [];
+  if (f.kind === "image") {
+    const img = v as Partial<ImageValue>;
+    return { url: str(img.url), publicId: img.publicId ?? null, alt: str(img.alt) } satisfies ImageValue;
+  }
   return str(v);
 }
 
@@ -239,6 +256,7 @@ function subToStored(f: SubField, v: unknown): unknown {
     const s = str(v).trim();
     return s === "" && !f.required ? undefined : s;
   }
+  if (f.kind === "image") return (v as ImageValue).url ? v : undefined;
   return v;
 }
 
@@ -248,7 +266,7 @@ export function rowToValues(sections: Section[], row: Row | null): FormValues {
     const v = row?.[f.name];
     switch (f.kind) {
       case "number":
-        values[f.name] = typeof v === "number" ? v : (f.min ?? 0);
+        values[f.name] = typeof v === "number" ? v : f.nullable ? "" : (f.min ?? 0);
         break;
       case "boolean":
         values[f.name] = Boolean(v);
@@ -313,6 +331,9 @@ export function valuesToRow(sections: Section[], values: FormValues): { row: Row
         break;
       case "date":
         row[f.name] = str(v) === "" ? null : str(v);
+        break;
+      case "number":
+        row[f.name] = v === "" ? null : v;
         break;
       case "image": {
         const img = v as ImageValue;

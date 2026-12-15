@@ -80,14 +80,14 @@ export default function LabPage() {
         <h2 className="text-display-md font-bold">Sketch → Solid</h2>
         <p className="mt-2 text-muted">Scroll slowly: pencil wireframe first, then the ink fills in. Scroll back up to rewind.</p>
         <div className="mt-24 grid gap-16 md:grid-cols-2">
-          <SketchToSolid note="v0.1 — feature card" variant="text">
+          <SketchToSolid note="v0.1 — feature card">
             <Card className="h-full p-10">
               <Chip tone="teal">case study</Chip>
               <p className="mt-6 font-display text-4xl font-bold leading-tight">From napkin to production.</p>
               <p className="mt-4 text-muted">This polished card started life as three wobbly lines on paper.</p>
             </Card>
           </SketchToSolid>
-          <SketchToSolid note="hero shot" variant="image">
+          <SketchToSolid note="hero shot">
             <ParallaxImage src="/seed/project-1.svg" alt="Placeholder wireframe illustration" className="aspect-[4/3] rounded-3xl border-2 border-fg" tilt />
           </SketchToSolid>
         </div>

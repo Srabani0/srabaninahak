@@ -8,11 +8,12 @@ import { buttonVariants } from "@/components/ui/button";
 import { PrintButton } from "@/components/ui/print-button";
 import { getAchievements, getExperiences, getFeaturedProjects, getSkillsWithProjects } from "@/db/queries/content";
 import { getSiteSettings } from "@/db/queries/settings";
-import { downloadUrl } from "@/lib/cloudinary/loader";
-import { formatMonthYear } from "@/lib/utils";
+import { isInProgress } from "@/lib/achievements";
+import { RESUME_HREF } from "@/lib/site";
+import { educationDates, formatMonthYear } from "@/lib/utils";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Resume", alternates: { canonical: "/resume" }, description: "Web resume with PDF download." };
+export const metadata: Metadata = { title: "Resume", alternates: { canonical: "/resume" }, description: "Srabani Nahak's resume: experience, selected projects, achievements and skills, with a PDF to download." };
 
 const SKILL_GROUPS = [
   { key: "design", label: "Design" },
@@ -28,7 +29,7 @@ export default async function ResumePage() {
     getSiteSettings(),
     getExperiences(),
     getFeaturedProjects(),
-    getAchievements(),
+    getAchievements().then((all) => all.filter((a) => !isInProgress(a))),
     getSkillsWithProjects(),
   ]);
   if (!s) return null;
@@ -39,15 +40,11 @@ export default async function ResumePage() {
         <p className="font-hand text-2xl text-accent-ink">the one-pager</p>
         <div className="flex flex-wrap gap-3">
           <PrintButton />
-          {s.resumeUrl ? (
-            <Magnetic>
-              <a href={downloadUrl(s.resumeUrl)} download data-cursor="Download" className={buttonVariants()}>
-                <Download aria-hidden /> Download PDF
-              </a>
-            </Magnetic>
-          ) : (
-            <span className="rounded-full border-2 border-dashed border-line px-4 py-2.5 text-sm text-muted">PDF coming soon</span>
-          )}
+          <Magnetic>
+            <a href={RESUME_HREF} download data-cursor="Download" className={buttonVariants()}>
+              <Download aria-hidden /> Download PDF
+            </a>
+          </Magnetic>
         </div>
       </div>
 
@@ -72,7 +69,7 @@ export default async function ResumePage() {
                   {formatMonthYear(e.startDate)} – {e.isCurrent ? "Present" : formatMonthYear(e.endDate)}
                 </p>
               </div>
-              <ul className="prose-sketch mt-2 text-base">
+              <ul className="prose-sketch mt-2 list-disc space-y-1 pl-5 text-base marker:text-accent">
                 {e.responsibilities.map((r) => (
                   <li key={r}>{r}</li>
                 ))}
@@ -89,7 +86,7 @@ export default async function ResumePage() {
                   {e.degree} {e.field} · {e.institution}
                 </h3>
                 <p className="font-mono text-sm text-muted">
-                  {e.start} – {e.current ? "Present" : e.end}
+                  {educationDates(e)}
                 </p>
               </div>
             ))}
@@ -102,11 +99,11 @@ export default async function ResumePage() {
               <h3 className="text-xl font-bold">
                 <Link href={`/projects/${p.slug}`} className="hover:text-accent-ink">
                   {p.title}
-                </Link>{" "}
-                <span className="text-base font-normal text-muted">— {p.role}</span>
+                </Link>
+                {p.role && <span className="text-base font-normal text-muted"> — {p.role}</span>}
               </h3>
-              <p className="mt-1">{p.summary}</p>
-              <p className="mt-1 font-mono text-xs text-muted">{p.techStack.join(" · ")}</p>
+              {p.summary && <p className="mt-1">{p.summary}</p>}
+              <p className="mt-1 font-mono text-xs text-muted">{p.techStack.slice(0, 8).join(" · ")}</p>
             </div>
           ))}
         </Section>
@@ -129,7 +126,7 @@ export default async function ResumePage() {
               const names = skills.filter((sk) => sk.category === g.key).map((sk) => sk.name);
               return names.length ? (
                 <div key={g.key}>
-                  <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">{g.label}</dt>
+                  <dt className="font-mono text-xs uppercase tracking-[0.16em] text-muted">{g.label}</dt>
                   <dd>{names.join(", ")}</dd>
                 </div>
               ) : null;

@@ -25,6 +25,16 @@ const IGNORE = new Set(["src/lib/site-config.ts"]);
 
 const strict = process.argv.includes("--strict");
 const hits: string[] = [];
+/** `[TODO: …]` facts only the owner can fill in. Hidden from visitors, so they are listed but never fail --strict. */
+const todos: string[] = [];
+
+function collectTodos(id: string, value: unknown, path = ""): void {
+  if (typeof value === "string") {
+    for (const m of value.matchAll(/\[TODO\b[^\]]*\]/gi)) todos.push(`  ${id}.${path}  →  ${m[0]}`);
+  } else if (value && typeof value === "object") {
+    for (const [k, v] of Object.entries(value)) collectTodos(id, v, path ? `${path}.${k}` : k);
+  }
+}
 
 function walk(dir: string) {
   for (const name of readdirSync(dir)) {
@@ -75,6 +85,7 @@ async function scanDatabase() {
       const rows = (await sql.query(`SELECT row_to_json(t) AS r FROM ${table} t`)) as { r: Record<string, unknown> }[];
       for (const { r } of rows) {
         const id = String(r.slug ?? r.title ?? r.name ?? r.id ?? "");
+        collectTodos(`${table}(${id})`, r);
         for (const f of findPlaceholders(r)) hits.push(`  db:${table}(${id}).${f.path}  ${f.label}  →  ${f.text}`);
       }
     }
@@ -84,6 +95,12 @@ async function scanDatabase() {
 }
 
 await scanDatabase();
+
+if (todos.length) {
+  console.log(`\nℹ ${todos.length} [TODO] item(s) waiting for the owner in /admin (hidden on the public site):\n`);
+  console.log(todos.join("\n"));
+  console.log("");
+}
 
 if (hits.length === 0) {
   console.log("✓ check-placeholders: no placeholder strings found.");

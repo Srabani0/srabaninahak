@@ -20,6 +20,7 @@ import {
 import type {
   AchievementOutcome,
   Availability,
+  BugSeverity,
   CreativePost,
   DesignColor,
   DesignShot,
@@ -34,6 +35,7 @@ import type {
   SeoSettings,
   SocialLink,
   Stat,
+  TestSample,
   TimelineItem,
   ValueItem,
   WhatIDoItem,
@@ -44,7 +46,10 @@ import type {
 export const contentStatus = pgEnum("content_status", ["draft", "published"]);
 export const achievementLevel = pgEnum("achievement_level", [
   "college",
+  "institution",
+  "inter_college",
   "university",
+  "district",
   "state",
   "national",
   "international",
@@ -176,6 +181,25 @@ export const projects = pgTable(
     testCases: integer("test_cases"),
     bugsFound: integer("bugs_found"),
     srsUrl: text("srs_url"),
+    solution: richText("solution"),
+    /** Real technical problems and how they were solved, one per line. */
+    challenges: text("challenges").array().notNull().default(sql`'{}'::text[]`),
+    /** Observations on layout, type, colour, motion and responsiveness. */
+    designNotes: text("design_notes").array().notNull().default(sql`'{}'::text[]`),
+    /** Shown instead of the date range when the exact months aren't known. */
+    year: integer("year"),
+    duration: varchar("duration", { length: 60 }),
+    /** The repo URL stays in the admin but the Source button is hidden. */
+    repoPrivate: boolean("repo_private").notNull().default(false),
+    demoUrl: text("demo_url"),
+    demoEmail: varchar("demo_email", { length: 320 }),
+    demoPassword: varchar("demo_password", { length: 120 }),
+    links: jsonb("links").$type<LinkItem[]>().notNull().default([]),
+    /** QA case studies. */
+    qaScope: text("qa_scope").array().notNull().default(sql`'{}'::text[]`),
+    testSamples: jsonb("test_samples").$type<TestSample[]>().notNull().default([]),
+    bugSeverity: jsonb("bug_severity").$type<BugSeverity[]>().notNull().default([]),
+    seoDescription: varchar("seo_description", { length: 200 }),
     learnings: richText("learnings"),
     ...publishing(),
     ...timestamps(),
@@ -257,6 +281,7 @@ export const ventures = pgTable(
     solution: text("solution").notNull().default(""),
     stage: ventureStage("stage").notNull().default("idea"),
     milestones: jsonb("milestones").$type<Milestone[]>().notNull().default([]),
+    metrics: jsonb("metrics").$type<Metric[]>().notNull().default([]),
     content: richText("content"),
     ...coverImage(),
     links: jsonb("links").$type<LinkItem[]>().notNull().default([]),

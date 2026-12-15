@@ -10,15 +10,15 @@
  */
 export const SITE_DEFAULTS = {
   ownerName: "Srabani Nahak",
+  headline: "Full-Stack Developer · UI/UX Designer · Startup Founder",
   email: "srabaninahak664@gmail.com",
   /** Digits only, with country code (wa.me format). */
   whatsappNumber: "918488082783",
   whatsappMessage: "Hi Srabani! I found your portfolio and would love to chat about…",
-  location: "Odisha, India",
-  linkedinUrl: "https://www.linkedin.com/in/Srabani%20Nahak",
+  location: "Brahmapur, Odisha, India",
+  linkedinUrl: "https://www.linkedin.com/in/srabani-nahak",
   githubUrl: "https://github.com/Srabani0",
-  instagramUrl: "https://www.instagram.com/petalandpapers/",
-  creativeInstagramUrl: "https://www.instagram.com/b_creative_0/",
+  availabilityNote: "Open to remote internships, freelance projects and collaborations",
   lookingFor: "Open to remote internships — UI/UX design, full-stack web development, prompt engineering · Graduating 2028",
   description:
     "Srabani Nahak — UI/UX designer and full-stack developer from Odisha, India. Case studies that go from sketch to shipped: design, frontend, backend and QA.",

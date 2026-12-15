@@ -15,11 +15,12 @@ import type { AchievementOutcome } from "@/types/content";
  */
 type Tone = "light" | "dark";
 
-const base = "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em]";
+const base = "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em]";
 
 const outcomeStyles: Record<Tone, Record<AchievementOutcome, string>> = {
   light: {
     winner: "border-fg bg-accent text-on-accent",
+    runner_up: "border-fg bg-teal text-bg",
     finalist: "border-fg bg-teal text-bg",
     selected: "border-fg bg-teal text-bg",
     organizer: "border-fg bg-surface text-fg",
@@ -28,6 +29,7 @@ const outcomeStyles: Record<Tone, Record<AchievementOutcome, string>> = {
   },
   dark: {
     winner: "border-bg bg-accent text-on-accent",
+    runner_up: "border-bg/60 bg-bg text-fg",
     finalist: "border-bg/60 bg-bg text-fg",
     selected: "border-bg/60 bg-bg text-fg",
     organizer: "border-bg/70 text-bg",
@@ -84,11 +86,12 @@ export function StageTracker({ stage }: { stage: Venture["stage"] }) {
   const current = VENTURE_STAGES.indexOf(stage);
   return (
     <div>
-      <ol className="flex items-center gap-1.5" aria-label={`Stage: ${stage}`}>
+      <ol className="flex items-start gap-1.5" aria-label={`Stage: ${stage}`}>
         {VENTURE_STAGES.map((s, i) => (
-          <li key={s} className="flex-1">
-            <span className={cn("block h-2 rounded-full", i <= current ? "bg-accent" : "bg-fg/10")} />
-            <span className={cn("mt-2 block font-mono text-[10px] uppercase tracking-wider", i === current ? "font-bold text-fg" : "text-muted")}>{s}</span>
+          <li key={s} className="flex-1" aria-current={i === current ? "step" : undefined}>
+            <span className={cn("block h-2 rounded-full", i <= current ? "bg-accent" : "bg-fg/10", i === current && "outline-2 outline-offset-2 outline-fg")} />
+            <span className={cn("mt-2 block font-mono text-[11px] uppercase tracking-wider", i === current ? "font-bold text-fg" : "text-muted")}>{s}</span>
+            {i === current && <span className="block font-hand text-lg leading-tight text-accent-ink">we&apos;re here</span>}
           </li>
         ))}
       </ol>

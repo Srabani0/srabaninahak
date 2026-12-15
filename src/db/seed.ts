@@ -19,19 +19,7 @@ import { drizzle } from "drizzle-orm/neon-http";
 import { readingMinutes } from "@/lib/rich-text";
 import { SITE_DEFAULTS } from "@/lib/site-config";
 import * as schema from "./schema";
-import {
-  achievementsSeed,
-  blogSeed,
-  documentsSeed,
-  eventsSeed,
-  experiencesSeed,
-  galleryAlbumsSeed,
-  projectsSeed,
-  settingsSeed,
-  skillsSeed,
-  testimonialsSeed,
-  venturesSeed,
-} from "./seed-data";
+import { blogSeed, settingsSeed, skillsSeed } from "./seed-data";
 
 const args = new Set(process.argv.slice(2));
 const RESET = args.has("--reset");
@@ -89,111 +77,20 @@ async function seedContent() {
     .values({ id: 1, ...settingsSeed(contactEmail) })
     .onConflictDoNothing();
 
-  const skillRows = await db.insert(schema.skills).values(skillsSeed).returning({ id: schema.skills.id, name: schema.skills.name });
-  const skillId = new Map(skillRows.map((s) => [s.name, s.id]));
-
-  const projectRows = await db
-    .insert(schema.projects)
-    .values(projectsSeed.map(({ skills: _skills, ...p }) => p))
-    .returning({ id: schema.projects.id, slug: schema.projects.slug });
-  const projectId = new Map(projectRows.map((p) => [p.slug, p.id]));
-
-  const projectSkillRows = projectsSeed.flatMap((p) =>
-    p.skills
-      .map((name) => ({ projectId: projectId.get(p.slug), skillId: skillId.get(name) }))
-      .filter((r): r is { projectId: string; skillId: string } => Boolean(r.projectId && r.skillId)),
-  );
-  if (projectSkillRows.length) await db.insert(schema.projectSkills).values(projectSkillRows);
-
-  const achievementRows = await db
-    .insert(schema.achievements)
-    .values(achievementsSeed.map(({ projects: _projects, ...a }) => a))
-    .returning({ id: schema.achievements.id, slug: schema.achievements.slug });
-  const achievementLinks = achievementsSeed.flatMap((a) => {
-    const aId = achievementRows.find((r) => r.slug === a.slug)?.id;
-    return a.projects
-      .map((slug) => ({ achievementId: aId, projectId: projectId.get(slug) }))
-      .filter((r): r is { achievementId: string; projectId: string } => Boolean(r.achievementId && r.projectId));
-  });
-  if (achievementLinks.length) await db.insert(schema.achievementProjects).values(achievementLinks);
-
-  await db.insert(schema.experiences).values(experiencesSeed);
-  const ventureRows = await db
-    .insert(schema.ventures)
-    .values(venturesSeed)
-    .returning({ id: schema.ventures.id, slug: schema.ventures.slug });
-  const eventRows = await db
-    .insert(schema.events)
-    .values(eventsSeed)
-    .returning({ id: schema.events.id, slug: schema.events.slug });
-
-  // Gallery albums + their photos (in media).
-  const mediaRows: schema.NewMedia[] = [];
-  for (const [i, album] of galleryAlbumsSeed.entries()) {
-    const [row] = await db
-      .insert(schema.galleryAlbums)
-      .values({
-        title: album.title,
-        slug: album.slug,
-        description: album.description,
-        coverImageUrl: `/seed/photo-${album.photos[0]}.svg`,
-        coverImageAlt: `${album.title} cover (placeholder sketch)`,
-        status: "published",
-        sortOrder: i,
-      })
-      .returning({ id: schema.galleryAlbums.id });
-    album.photos.forEach((n, j) =>
-      mediaRows.push({
-        url: `/seed/photo-${n}.svg`,
-        altText: `${album.title} — placeholder photo ${j + 1}`,
-        format: "svg",
-        entityType: "gallery_album",
-        entityId: row!.id,
-        sortOrder: j,
-      }),
-    );
-  }
-
-  // A few case-study / detail photos for other entities.
-  const attach = (entityType: schema.MediaEntity, entityId: string | undefined, photos: number[], label: string) =>
-    entityId &&
-    photos.forEach((n, j) =>
-      mediaRows.push({ url: `/seed/photo-${n}.svg`, altText: `${label} — placeholder photo ${j + 1}`, format: "svg", entityType, entityId, sortOrder: j }),
-    );
-  attach("project", projectId.get("dsa-quest"), [11, 1, 2], "DSA Quest");
-  attach("project", projectId.get("petal-and-papers"), [3, 4], "Petal & Papers");
-  attach("event", eventRows.find((e) => e.slug === "synapse")?.id, [5, 7, 8], "Synapse");
-  attach("venture", ventureRows.find((v) => v.slug === "dsa-quest")?.id, [9, 10], "DSA Quest venture");
-  attach("achievement", achievementRows.find((a) => a.slug === "vbyld-2027-ppt-championship")?.id, [6, 10], "VBYLD");
-  await db.insert(schema.media).values(mediaRows);
-
-  await db.insert(schema.documents).values(
-    documentsSeed.map((d, i) => ({ ...d, fileUrl: "/seed/certificate.svg", format: "svg", isPublic: true, sortOrder: i })),
-  );
+  const skillRows = await db.insert(schema.skills).values(skillsSeed).returning({ id: schema.skills.id });
 
   const now = Date.now();
   await db.insert(schema.blogPosts).values(
     blogSeed.map((b, i) => ({
       ...b,
       readingMinutes: readingMinutes(b.content),
-      coverImageUrl: `/seed/photo-${11 + i}.svg`,
-      coverImageAlt: `${b.title} cover sketch`,
       publishedAt: new Date(now - (i + 1) * 14 * 86_400_000),
       status: "published" as const,
       sortOrder: i,
     })),
   );
 
-  if (testimonialsSeed.length) {
-    await db
-      .insert(schema.testimonials)
-      .values(testimonialsSeed.map((t, i) => ({ ...t, status: "published" as const, isFeatured: true, sortOrder: i })));
-  }
-
-  console.log(
-    `🌱 Seeded: ${projectRows.length} projects, ${achievementRows.length} achievements, ${skillRows.length} skills, ` +
-      `${ventureRows.length} ventures, ${eventRows.length} events, ${galleryAlbumsSeed.length} albums, ${mediaRows.length} media`,
-  );
+  console.log(`🌱 Seeded settings, ${skillRows.length} skills and ${blogSeed.length} blog posts. Next: npm run db:content`);
 }
 
 /** Fills settings fields added after the first seed (only when they are still empty). */
@@ -212,8 +109,8 @@ async function main() {
 
   if (RESET) await wipeContent();
 
-  const [{ value: projectCount } = { value: 0 }] = await db.select({ value: count() }).from(schema.projects);
-  if (projectCount > 0) {
+  const [{ value: contentCount } = { value: 0 }] = await db.select({ value: count() }).from(schema.skills);
+  if (contentCount > 0) {
     console.log("📦 Content already present — skipped (use --reset to wipe and re-seed)");
     await backfillSettings();
   } else {

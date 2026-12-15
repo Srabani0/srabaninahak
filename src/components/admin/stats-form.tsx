@@ -16,13 +16,13 @@ import { cn, formatDate } from "@/lib/utils";
 import { MAX_STATS, statsSchema, type StatsInput, type StatsValues } from "@/lib/validations/stats";
 import { statDecimals } from "@/types/content";
 
-type Row = { label: string; value: number | string; prefix: string; suffix: string };
+type Row = { label: string; value: number | string; text: string; prefix: string; suffix: string };
 
 const EXAMPLES: Row[] = [
-  { label: "Projects shipped", value: 12, prefix: "", suffix: "+" },
-  { label: "Events organised", value: 3, prefix: "", suffix: "" },
-  { label: "Team members led", value: 3, prefix: "", suffix: "" },
-  { label: "Cups of chai per bug", value: 2, prefix: "", suffix: "" },
+  { label: "Projects shipped", value: 12, text: "", prefix: "", suffix: "+" },
+  { label: "Events organised", value: 3, text: "", prefix: "", suffix: "" },
+  { label: "Team members led", value: 3, text: "", prefix: "", suffix: "" },
+  { label: "Cups of chai per bug", value: 2, text: "", prefix: "", suffix: "" },
 ];
 
 const fmt = (value: unknown) => {
@@ -108,9 +108,7 @@ export function StatsForm({ initial, updatedAt }: { initial: Row[]; updatedAt: s
               <div key={i} className="min-w-0 px-5 py-3 lg:px-7">
                 <dt className="truncate font-mono text-[11px] uppercase tracking-[0.16em] text-muted">{s?.label || "Label"}</dt>
                 <dd className="mt-2 truncate font-display text-4xl font-bold sm:text-5xl">
-                  {s?.prefix}
-                  {fmt(s?.value)}
-                  {s?.suffix}
+                  {s?.text?.trim() || `${s?.prefix ?? ""}${fmt(s?.value)}${s?.suffix ?? ""}`}
                 </dd>
               </div>
             ))}
@@ -182,6 +180,13 @@ export function StatsForm({ initial, updatedAt }: { initial: Row[]; updatedAt: s
                       <Input id={id("suffix")} placeholder="+" aria-invalid={err?.suffix ? true : undefined} {...register(`stats.${i}.suffix`)} />
                       <FieldError id={id("suffix-error")} message={err?.suffix?.message} />
                     </div>
+                    <div className="sm:col-span-4">
+                      <Label htmlFor={id("text")}>
+                        Text instead of the number <span className="font-normal text-muted">(optional)</span>
+                      </Label>
+                      <Input id={id("text")} placeholder="Winner" aria-invalid={err?.text ? true : undefined} aria-describedby={id("text-error")} {...register(`stats.${i}.text`)} />
+                      <FieldError id={id("text-error")} message={err?.text?.message} />
+                    </div>
                   </div>
                 </li>
               );
@@ -189,7 +194,7 @@ export function StatsForm({ initial, updatedAt }: { initial: Row[]; updatedAt: s
           </ol>
 
           {fields.length > 0 && (
-            <Button type="button" variant="outline" disabled={fields.length >= MAX_STATS} onClick={() => append({ label: "", value: 0, prefix: "", suffix: "" })}>
+            <Button type="button" variant="outline" disabled={fields.length >= MAX_STATS} onClick={() => append({ label: "", value: 0, text: "", prefix: "", suffix: "" })}>
               <Plus aria-hidden />
               {fields.length >= MAX_STATS ? `Maximum ${MAX_STATS} stats` : "Add a stat"}
             </Button>
@@ -214,6 +219,7 @@ export function StatsForm({ initial, updatedAt }: { initial: Row[]; updatedAt: s
             <ul className="mt-2 list-disc space-y-1 pl-4">
               <li>4 stats fill one row on desktop.</li>
               <li>Use the suffix for “+”, “%”, “k” or “×”.</li>
+              <li>For things you can’t count, fill in the text: “Winner”, “State level”.</li>
               <li>Decimals work too — e.g. 4.8 with suffix “/5”.</li>
             </ul>
           </div>
