@@ -7,8 +7,8 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { useExperience } from "@/components/animations/experience-provider";
-import { getLenis } from "@/components/animations/smooth-scroll";
 import { SocialIcon } from "@/components/layout/social-icon";
+import { lockScroll } from "@/lib/scroll-lock";
 import { RESUME_HREF } from "@/lib/site";
 import { cn, whatsappLink } from "@/lib/utils";
 import type { SearchIndex, SearchItem } from "@/types/search";
@@ -65,13 +65,10 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     setQuery("");
     setActive(0);
     setNotice(null);
-    getLenis()?.stop();
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlockScroll = lockScroll();
     requestAnimationFrame(() => inputRef.current?.focus());
     return () => {
-      document.body.style.overflow = overflow;
-      getLenis()?.start();
+      unlockScroll();
       prev?.focus?.();
     };
   }, [open]);

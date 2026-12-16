@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
-import { getLenis } from "@/components/animations/smooth-scroll";
+import { lockScroll } from "@/lib/scroll-lock";
 import { cn } from "@/lib/utils";
 
 interface ModalProps {
@@ -32,9 +32,7 @@ export function Modal({ open, onClose, label, children, className, onKeyDown, to
   useEffect(() => {
     if (!open) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    getLenis()?.stop();
+    const unlockScroll = lockScroll();
     (ref.current?.querySelector<HTMLElement>("[data-autofocus]") ?? ref.current?.querySelector<HTMLElement>("button"))?.focus();
 
     const onKey = (e: KeyboardEvent) => {
@@ -61,8 +59,7 @@ export function Modal({ open, onClose, label, children, className, onKeyDown, to
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
-      getLenis()?.start();
+      unlockScroll();
       previouslyFocused?.focus?.();
     };
   }, [open]);
