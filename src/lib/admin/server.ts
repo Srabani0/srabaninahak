@@ -26,7 +26,6 @@ export const TABLES: Record<ResourceKey, AnyTable> = {
   ventures: s.ventures,
   events: s.events,
   skills: s.skills,
-  gallery: s.galleryAlbums,
   documents: s.documents,
   blog: s.blogPosts,
   testimonials: s.testimonials,
@@ -39,7 +38,6 @@ const RESOURCE_TAG: Record<ResourceKey, string> = {
   ventures: TAGS.ventures,
   events: TAGS.events,
   skills: TAGS.skills,
-  gallery: TAGS.gallery,
   documents: TAGS.documents,
   blog: TAGS.blog,
   testimonials: TAGS.testimonials,
@@ -93,7 +91,6 @@ export async function assetUsage(publicId: string, exceptMediaId?: string): Prom
     UNION ALL SELECT 'Experience: ' || company FROM experiences WHERE logo_public_id = ${publicId}
     UNION ALL SELECT 'Venture: ' || name FROM ventures WHERE cover_public_id = ${publicId}
     UNION ALL SELECT 'Leadership: ' || name FROM events WHERE cover_public_id = ${publicId}
-    UNION ALL SELECT 'Album: ' || title FROM gallery_albums WHERE cover_public_id = ${publicId}
     UNION ALL SELECT 'Document: ' || title FROM documents WHERE public_id = ${publicId}
     UNION ALL SELECT 'Post: ' || title FROM blog_posts WHERE cover_public_id = ${publicId}
     UNION ALL SELECT 'Testimonial: ' || name FROM testimonials WHERE avatar_public_id = ${publicId}
@@ -109,7 +106,7 @@ export async function assetUsage(publicId: string, exceptMediaId?: string): Prom
     UNION ALL SELECT 'Post body: ' || title FROM blog_posts WHERE content::text LIKE ${like}
     UNION ALL SELECT 'Settings: about text' FROM site_settings WHERE about_long::text LIKE ${like}
     UNION ALL SELECT 'Gallery of a ' || replace(entity_type::text, '_', ' ') FROM media
-      WHERE public_id = ${publicId} AND entity_type IS NOT NULL ${exceptMediaId ? sql`AND id <> ${exceptMediaId}` : sql``}
+      WHERE public_id = ${publicId} AND entity_type IS NOT NULL AND entity_type <> 'gallery_album' ${exceptMediaId ? sql`AND id <> ${exceptMediaId}` : sql``}
   `);
   return result.rows.map((r) => r.label);
 }

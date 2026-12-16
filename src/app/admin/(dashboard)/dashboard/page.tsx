@@ -19,7 +19,6 @@ const COUNTED = [
   { key: "ventures", label: "Ventures", table: s.ventures },
   { key: "events", label: "Leadership", table: s.events },
   { key: "skills", label: "Skills", table: s.skills },
-  { key: "gallery", label: "Albums", table: s.galleryAlbums },
   { key: "blog", label: "Posts", table: s.blogPosts },
   { key: "testimonials", label: "Testimonials", table: s.testimonials },
 ] as const;
@@ -35,7 +34,7 @@ export default async function DashboardPage() {
   since.setUTCHours(0, 0, 0, 0);
   since.setUTCDate(since.getUTCDate() - 29);
 
-  const [contentCounts, [docs], [unread], recent, daily, topPages, topRefs] = await Promise.all([
+  const [contentCounts, [docs], [creative], [unread], recent, daily, topPages, topRefs] = await Promise.all([
     // One round-trip for all content counts (Neon latency adds up quickly).
     db.execute<{ key: string; total: number; live: number }>(sql.join(
       COUNTED.map(
@@ -44,6 +43,7 @@ export default async function DashboardPage() {
       sql` UNION ALL `,
     )),
     db.select({ total: count(), live: sql<number>`count(*) FILTER (WHERE ${s.documents.isPublic})::int` }).from(s.documents),
+    db.select({ n: count() }).from(s.media).where(eq(s.media.entityType, "creative")),
     db.select({ n: count() }).from(s.messages).where(eq(s.messages.status, "new")),
     db.select().from(s.messages).orderBy(desc(s.messages.createdAt)).limit(5),
     db
@@ -195,7 +195,7 @@ export default async function DashboardPage() {
             Content
           </h2>
           <ul className="mt-4 divide-y divide-line text-sm">
-            {[...COUNTED.map((c) => ({ key: c.key, label: c.label, ...(counts.get(c.key) ?? { total: 0, live: 0 }) })), { key: "documents", label: "Documents", total: docs?.total ?? 0, live: docs?.live ?? 0 }].map((c) => (
+            {[...COUNTED.map((c) => ({ key: c.key, label: c.label, ...(counts.get(c.key) ?? { total: 0, live: 0 }) })), { key: "documents", label: "Documents", total: docs?.total ?? 0, live: docs?.live ?? 0 }, { key: "creative", label: "Creative", total: creative?.n ?? 0, live: creative?.n ?? 0 }].map((c) => (
               <li key={c.key}>
                 <Link href={`/admin/${c.key}`} className="flex items-center justify-between gap-3 py-2.5 hover:text-accent-ink">
                   <span>{c.label}</span>

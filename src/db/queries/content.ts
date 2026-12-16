@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { cache } from "react";
 
 import { compareAchievements } from "@/lib/achievements";
@@ -181,34 +181,6 @@ export const getSkillsWithProjects = cache(async (): Promise<SkillWithProjects[]
     icon: sk.icon,
     projects: links.filter((l) => l.skillId === sk.id).map(({ slug, title }) => ({ slug, title })),
   }));
-});
-
-/* ───────────── Gallery ───────────── */
-
-export const getGallery = cache(async () => {
-  const albums = await db
-    .select()
-    .from(s.galleryAlbums)
-    .where(eq(s.galleryAlbums.status, "published"))
-    .orderBy(asc(s.galleryAlbums.sortOrder));
-  if (albums.length === 0) return { albums, photos: [] };
-  const rows = await db
-    .select()
-    .from(s.media)
-    .where(
-      and(
-        eq(s.media.entityType, "gallery_album"),
-        inArray(
-          s.media.entityId,
-          albums.map((a) => a.id),
-        ),
-      ),
-    )
-    .orderBy(asc(s.media.sortOrder));
-  // Albums with no real photo yet are left out entirely.
-  const photos = rows.filter((m) => !isPlaceholderAsset(m.url));
-  const filled = new Set(photos.map((m) => m.entityId));
-  return { albums: albums.filter((a) => filled.has(a.id)), photos };
 });
 
 /* ───────────── Documents ───────────── */

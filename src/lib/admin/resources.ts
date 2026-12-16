@@ -16,7 +16,6 @@ export type ResourceKey =
   | "ventures"
   | "events"
   | "skills"
-  | "gallery"
   | "documents"
   | "blog"
   | "testimonials";
@@ -43,6 +42,8 @@ export interface ResourceConfig {
   /** Attached photo gallery (media rows with this entity type). */
   mediaEntity?: MediaEntity;
   mediaLabel?: string;
+  /** "document" also takes PDFs (certificates); default is photos only. */
+  mediaKind?: "image" | "document";
   /** Supports draft preview through Next.js draft mode. */
   previewable: boolean;
   sections: Section[];
@@ -326,6 +327,9 @@ export const RESOURCES: Record<ResourceKey, ResourceConfig> = {
     visibility: "status",
     hasFeatured: false,
     sortable: true,
+    mediaEntity: "experience",
+    mediaLabel: "Certificates",
+    mediaKind: "document",
     previewable: false,
     sections: [
       {
@@ -491,36 +495,6 @@ export const RESOURCES: Record<ResourceKey, ResourceConfig> = {
     ],
   },
 
-  gallery: {
-    key: "gallery",
-    label: "Gallery",
-    singular: "Album",
-    description: "Photo albums on /gallery.",
-    titleField: "title",
-    subtitleFields: ["eventDate"],
-    thumbField: "coverImageUrl",
-    publicBase: "/gallery",
-    hasDetailPage: false,
-    visibility: "status",
-    hasFeatured: true,
-    sortable: true,
-    mediaEntity: "gallery_album",
-    mediaLabel: "Photos",
-    previewable: false,
-    sections: [
-      {
-        title: "Album",
-        fields: [
-          { name: "title", label: "Title", kind: "text", required: true, max: 200 },
-          { name: "slug", label: "Slug", kind: "slug", from: "title", prefix: "/gallery#" },
-          { name: "eventDate", label: "Date", kind: "date" },
-          { name: "description", label: "Description", kind: "textarea", rows: 3, full: true },
-          cover("gallery"),
-        ],
-      },
-    ],
-  },
-
   documents: {
     key: "documents",
     label: "Documents",
@@ -635,6 +609,5 @@ export function isResourceKey(value: string): value is ResourceKey {
 
 /** Public URL for an item (detail page when there is one, else the listing). */
 export function publicUrl(config: ResourceConfig, slug?: string | null): string {
-  if (config.key === "gallery" && slug) return `/gallery#${slug}`;
   return config.hasDetailPage && slug ? `${config.publicBase}/${slug}` : config.publicBase;
 }

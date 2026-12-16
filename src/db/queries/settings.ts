@@ -48,12 +48,11 @@ export const getLastUpdated = unstable_cache(
         (SELECT MAX(updated_at) FROM skills),
         (SELECT MAX(updated_at) FROM testimonials),
         (SELECT MAX(updated_at) FROM documents),
-        (SELECT MAX(updated_at) FROM gallery_albums),
         (SELECT MAX(updated_at) FROM blog_posts),
         (SELECT MAX(updated_at) FROM site_settings)
       ) AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS last`);
     return result.rows[0]?.last ?? null;
   },
-  ["last-updated-v2"],
+  ["last-updated-v3"],
   { tags: Object.values(TAGS), revalidate: 3600 },
 );

@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
  * (see playwright.config.ts) with a seeded database.
  */
 
-const PAGES = ["/", "/about", "/projects", "/achievements", "/experience", "/skills", "/ventures", "/leadership", "/gallery", "/blog", "/documents", "/resume", "/creative", "/contact"];
+const PAGES = ["/", "/about", "/projects", "/achievements", "/experience", "/skills", "/ventures", "/leadership", "/blog", "/resume", "/contact"];
 
 test.describe("public pages", () => {
   for (const path of PAGES) {

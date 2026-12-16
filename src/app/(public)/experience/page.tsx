@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 
 import { Reveal } from "@/components/animations/reveal";
+import { CertificateList } from "@/components/sections/certificate-list";
 import { EmptyState, PageHeader } from "@/components/sections/page-header";
 import { Chip } from "@/components/ui/chip";
 import { SmartImage } from "@/components/ui/smart-image";
 import type { Experience } from "@/db/schema";
-import { getExperiences } from "@/db/queries/content";
+import { getExperiences, getMedia } from "@/db/queries/content";
 import { sectionRobots } from "@/db/queries/sections";
 import { formatMonthYear } from "@/lib/utils";
 
@@ -22,7 +23,7 @@ const typeLabel: Record<Experience["type"], string> = {
 };
 
 export default async function ExperiencePage() {
-  const experiences = await getExperiences();
+  const [experiences, certificates] = await Promise.all([getExperiences(), getMedia("experience")]);
   return (
     <>
       <PageHeader eyebrow="where I've shipped" title="Experience" description="Client and internal projects — from SRS documents to tested deliverables." />
@@ -81,6 +82,9 @@ export default async function ExperiencePage() {
                     ))}
                   </ul>
                 )}
+                <CertificateList
+                  items={certificates.filter((c) => c.entityId === e.id).map(({ id, url, altText, caption, format }) => ({ id, url, title: altText, caption, format }))}
+                />
               </article>
             </Reveal>
           ))}

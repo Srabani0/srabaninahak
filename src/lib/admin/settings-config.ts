@@ -154,38 +154,6 @@ export const SETTINGS_SECTIONS: (Section & { id: string })[] = [
     ],
   },
   {
-    id: "creative",
-    title: "Creative (Be Creative)",
-    description: "The Creative page only appears in the menus once it has a post below or a photo in the library’s creative section.",
-    fields: [
-      {
-        name: "creativePosts",
-        label: "Creative posts",
-        kind: "repeater",
-        itemLabel: "Post",
-        max: 24,
-        fields: [
-          { name: "image", label: "Image", kind: "image", folder: "creative" },
-          { name: "caption", label: "Caption", kind: "text", max: 200 },
-          { name: "url", label: "Link (optional)", kind: "url" },
-        ],
-      },
-      {
-        name: "creative",
-        label: "Creative block",
-        kind: "group",
-        nullable: true,
-        fields: [
-          { name: "instagramHandle", label: "Instagram handle", kind: "text", max: 60, placeholder: "@b_creative_0" },
-          { name: "instagramUrl", label: "Instagram URL", kind: "url" },
-          { name: "tagline", label: "Tagline", kind: "text", max: 160 },
-          { name: "description", label: "Description", kind: "textarea", max: 800 },
-          { name: "topics", label: "Topics", kind: "tags" },
-        ],
-      },
-    ],
-  },
-  {
     id: "brand",
     title: "Brand & SEO",
     fields: [
@@ -199,6 +167,30 @@ export const SETTINGS_SECTIONS: (Section & { id: string })[] = [
           { name: "description", label: "Meta description", kind: "textarea", max: 300 },
           { name: "keywords", label: "Keywords", kind: "tags" },
           { name: "ogImageUrl", label: "Custom OG image URL (optional)", kind: "url" },
+        ],
+      },
+    ],
+  },
+];
+
+/** Edited on its own page: Admin → Creative. */
+export const CREATIVE_SECTIONS: typeof SETTINGS_SECTIONS = [
+  {
+    id: "creative",
+    title: "Intro block (optional)",
+    description: "Shown above your pieces. Clear the tagline to leave it out.",
+    fields: [
+      {
+        name: "creative",
+        label: "Intro",
+        kind: "group",
+        nullable: true,
+        fields: [
+          { name: "instagramHandle", label: "Instagram handle", kind: "text", max: 60, placeholder: "@b_creative_0" },
+          { name: "instagramUrl", label: "Instagram URL", kind: "url" },
+          { name: "tagline", label: "Tagline", kind: "text", max: 160 },
+          { name: "description", label: "Description", kind: "textarea", max: 800 },
+          { name: "topics", label: "Topics", kind: "tags" },
         ],
       },
     ],

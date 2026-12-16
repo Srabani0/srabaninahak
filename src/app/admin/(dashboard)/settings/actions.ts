@@ -7,8 +7,19 @@ import { siteSettings } from "@/db/schema";
 import type { ActionResult } from "@/lib/admin/actions";
 import { buildSchema, flattenIssues, valuesToRow } from "@/lib/admin/fields";
 import { revalidatePublic } from "@/lib/admin/server";
-import { SETTINGS_SECTIONS } from "@/lib/admin/settings-config";
+import { CREATIVE_SECTIONS, SETTINGS_SECTIONS } from "@/lib/admin/settings-config";
 import { requireAdmin } from "@/lib/auth/server";
+
+/** The intro block of the Creative page (Admin → Creative). */
+export async function saveCreativeIntroAction(input: unknown): Promise<ActionResult> {
+  await requireAdmin();
+  const parsed = buildSchema(CREATIVE_SECTIONS).safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Please fix the highlighted fields.", fieldErrors: flattenIssues(parsed.error.issues) };
+  const { row } = valuesToRow(CREATIVE_SECTIONS, parsed.data as Record<string, unknown>);
+  await db.update(siteSettings).set(row).where(eq(siteSettings.id, 1));
+  revalidatePublic();
+  return { ok: true, data: undefined, message: "Intro saved" };
+}
 
 export async function saveSettingsAction(input: unknown): Promise<ActionResult> {
   await requireAdmin();

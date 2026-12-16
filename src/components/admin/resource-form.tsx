@@ -128,7 +128,7 @@ export function ResourceForm({ resourceKey, id, initial, relationOptions, slug, 
     if (!id) return;
     const ok = await confirm({
       title: `Delete this ${config.singular.toLowerCase()}?`,
-      body: config.mediaEntity ? "Its gallery is removed too (the files stay in the media library). This can't be undone." : "This can't be undone.",
+      body: config.mediaEntity ? `Its ${config.mediaLabel?.toLowerCase() ?? "photos"} are removed too (the files stay in the media library). This can't be undone.` : "This can't be undone.",
       confirmLabel: "Delete",
       danger: true,
     });
@@ -262,7 +262,7 @@ export function ResourceForm({ resourceKey, id, initial, relationOptions, slug, 
       {config.mediaEntity && (
         <section className="mt-10 lg:mr-[332px]">
           {id ? (
-            <MediaManager entityType={config.mediaEntity} entityId={id} title={config.mediaLabel ?? "Photos"} folder={folderFor(resourceKey)} initial={media} />
+            <MediaManager entityType={config.mediaEntity} entityId={id} title={config.mediaLabel ?? "Photos"} folder={folderFor(resourceKey)} initial={media} kind={config.mediaKind} />
           ) : (
             <p className="rounded-2xl border-2 border-dashed border-line p-6 text-sm text-muted">Save this {config.singular.toLowerCase()} first, then you can add {config.mediaLabel?.toLowerCase() ?? "photos"}.</p>
           )}

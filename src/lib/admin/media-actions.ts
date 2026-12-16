@@ -68,7 +68,7 @@ export async function registerUploadAction(input: UploadedAsset): Promise<Action
 const attachSchema = z.object({
   entityType: z.enum(mediaEntity.enumValues),
   entityId: uuid,
-  items: z.array(uploadedSchema.extend({ altText: z.string().trim().min(1, "Every photo needs alt text").max(300) })).min(1).max(50),
+  items: z.array(uploadedSchema.extend({ altText: z.string().trim().min(1, "Every file needs a title or alt text").max(300) })).min(1).max(50),
 });
 
 /** Adds photos to an entity's gallery (alt text required for each). */
@@ -91,12 +91,12 @@ export async function attachMediaAction(input: z.input<typeof attachSchema>): Pr
 
   const key = resourceForEntity(entityType);
   revalidatePublic(key);
-  return { ok: true, data: rows, message: `${rows.length} photo${rows.length === 1 ? "" : "s"} added` };
+  return { ok: true, data: rows, message: rows.length === 1 ? "Added" : `${rows.length} added` };
 }
 
 const updateSchema = z.object({
   id: uuid,
-  altText: z.string().trim().min(1, "Alt text is required").max(300),
+  altText: z.string().trim().min(1, "This text is required").max(300),
   caption: z.string().trim().max(500),
 });
 
@@ -131,7 +131,7 @@ export async function detachMediaAction(id: string): Promise<ActionResult> {
   if (!uuid.safeParse(id).success) return { ok: false, error: "Invalid photo" };
   const [row] = await db.delete(media).where(eq(media.id, id)).returning({ entityType: media.entityType });
   revalidatePublic(row?.entityType ? resourceForEntity(row.entityType) : undefined);
-  return { ok: true, data: undefined, message: "Photo removed" };
+  return { ok: true, data: undefined, message: "Removed" };
 }
 
 /** Library items, newest first. */

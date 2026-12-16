@@ -59,7 +59,8 @@ update `.env.local` and run `npm run db:seed -- --reset-admin`.
 | Area | Path | Notes |
 |---|---|---|
 | Dashboard | `/admin/dashboard` | 30-day views chart, top pages and referrers, recent messages, content counts |
-| Content | `/admin/{projects,achievements,experiences,ventures,events,skills,gallery,documents,blog,testimonials}` | List, create, edit, delete |
+| Content | `/admin/{projects,achievements,experiences,ventures,events,skills,documents,blog,testimonials}` | List, create, edit, delete |
+| Creative | `/admin/creative` | Upload, caption and reorder creative pieces; intro text. `/creative` and `/documents` return 404 and stay out of the menus until something is uploaded |
 | Messages | `/admin/messages` | Inbox with search, unread/replied/archived; reply by email (`mailto:`) or WhatsApp (`wa.me`) |
 | Hero photo | `/admin/hero` | Upload / replace / remove the home-page portrait, alt text, crop focus (top/centre/bottom), live preview. Empty → falls back to the Settings profile photo |
 | Media library | `/admin/media` | Every upload; edit alt text, copy URL, delete |
@@ -92,9 +93,9 @@ update `.env.local` and run `npm run db:seed -- --reset-admin`.
   never reaches the browser. Without the keys you can still paste image URLs.
 - Images ≤ 10 MB, files ≤ 20 MB, under `portfolio/<folder>` in Cloudinary.
 - Gallery photos need alt text before they can be added; cover images need it before saving.
-- **Every upload is kept in the media library.** Removing a photo from a gallery, replacing a cover
+- **Every upload is kept in the media library.** Removing a photo from a page, replacing a cover
   or deleting an item never deletes the file. Deleting from the library removes it from Cloudinary
-  too, but is refused while the file is still used anywhere (cover, gallery, document, settings,
+  too, but is refused while the file is still used anywhere (cover, photos, document, settings,
   or an image inside rich text).
 - PDFs: on free Cloudinary accounts, enable *Settings → Security → "Allow delivery of PDF and ZIP files"*
   or PDF links and previews will return 401.

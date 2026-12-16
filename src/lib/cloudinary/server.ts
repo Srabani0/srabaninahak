@@ -43,7 +43,7 @@ export interface SignedUpload {
 }
 
 /** Folder names are restricted to a fixed set under the portfolio root. */
-const FOLDERS = ["projects", "achievements", "experience", "ventures", "leadership", "gallery", "blog", "documents", "testimonials", "site", "library"] as const;
+const FOLDERS = ["projects", "achievements", "experience", "ventures", "leadership", "creative", "blog", "documents", "testimonials", "site", "library"] as const;
 export type UploadFolder = (typeof FOLDERS)[number];
 
 export function isUploadFolder(value: unknown): value is UploadFolder {
