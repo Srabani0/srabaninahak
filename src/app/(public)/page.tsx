@@ -46,7 +46,7 @@ export default async function HomePage() {
     );
   }
 
-  // Same order as everywhere else (wins first); open applications never count as a highlight.
+  // Admin order (as everywhere else); open applications never count as a highlight.
   const highlights = achievements.filter((a) => !isInProgress(a)).slice(0, 4);
   const selected = featured.slice(0, 6);
 

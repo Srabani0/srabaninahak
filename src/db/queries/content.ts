@@ -3,7 +3,6 @@ import "server-only";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { cache } from "react";
 
-import { compareAchievements } from "@/lib/achievements";
 import { isPlaceholderAsset, publicRow } from "@/lib/public-content";
 import { looksLikePlaceholder } from "@/lib/site-config";
 
@@ -64,7 +63,8 @@ export const getProjectBySlug = cache(async (slug: string, preview = false) => {
       .select({ slug: s.achievements.slug, title: s.achievements.title, level: s.achievements.level, outcome: s.achievements.outcome })
       .from(s.achievementProjects)
       .innerJoin(s.achievements, eq(s.achievementProjects.achievementId, s.achievements.id))
-      .where(and(eq(s.achievementProjects.projectId, project.id), eq(s.achievements.status, "published"))),
+      .where(and(eq(s.achievementProjects.projectId, project.id), eq(s.achievements.status, "published")))
+      .orderBy(asc(s.achievements.sortOrder), desc(s.achievements.createdAt)),
   ]);
 
   // Wrap around so every case study has a next and previous.
@@ -75,9 +75,15 @@ export const getProjectBySlug = cache(async (slug: string, preview = false) => {
 
 /* ───────────── Achievements ───────────── */
 
-/** Wins first, then by level, then newest (see compareAchievements) — the same order everywhere. */
+/** In the order set in Admin → Achievements (drag to reorder) — the same order everywhere. */
 export const getAchievements = cache(async () =>
-  (await db.select().from(s.achievements).where(eq(s.achievements.status, "published"))).map((a) => publicRow(a)).sort(compareAchievements),
+  (
+    await db
+      .select()
+      .from(s.achievements)
+      .where(eq(s.achievements.status, "published"))
+      .orderBy(asc(s.achievements.sortOrder), desc(s.achievements.createdAt))
+  ).map((a) => publicRow(a)),
 );
 
 export const getAchievementBySlug = cache(async (slug: string, preview = false) => {

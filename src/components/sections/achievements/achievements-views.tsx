@@ -8,7 +8,7 @@ import { Constellation, type ConstellationStar } from "./constellation";
 
 type View = "sky" | "list";
 
-/** Tabs: timeline grouped by year (default, also what search engines see) ↔ constellation. */
+/** Tabs: list in admin order (default, also what search engines see) ↔ constellation. */
 export function AchievementsViews({ stars, list }: { stars: ConstellationStar[]; list: React.ReactNode }) {
   const [view, setView] = useState<View>("list");
 

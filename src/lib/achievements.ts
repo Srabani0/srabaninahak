@@ -37,16 +37,3 @@ export const LEVEL_LABEL: Record<Level, string> = {
 
 /** Applications still waiting for a result are listed apart from actual results. */
 export const isInProgress = (a: { outcome: AchievementOutcome }) => a.outcome === "applicant";
-
-/** Actual results first: wins → finalists → … → applications; then bigger stage; then newest. */
-export function compareAchievements(
-  a: { outcome: AchievementOutcome; level: Level; date: string; sortOrder?: number },
-  b: { outcome: AchievementOutcome; level: Level; date: string; sortOrder?: number },
-): number {
-  return (
-    (OUTCOME_RANK[a.outcome] ?? 9) - (OUTCOME_RANK[b.outcome] ?? 9) ||
-    (LEVEL_RANK[a.level] ?? 9) - (LEVEL_RANK[b.level] ?? 9) ||
-    b.date.localeCompare(a.date) ||
-    (a.sortOrder ?? 0) - (b.sortOrder ?? 0)
-  );
-}

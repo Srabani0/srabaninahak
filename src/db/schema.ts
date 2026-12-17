@@ -221,7 +221,7 @@ export const achievements = pgTable(
     date: date("date").notNull(),
     organizer: varchar("organizer", { length: 200 }),
     level: achievementLevel("level").notNull().default("college"),
-    /** What actually happened — drives badge strength and ordering (wins first). */
+    /** What actually happened — drives badge strength (order comes from the admin drag-and-drop). */
     outcome: varchar("outcome", { length: 16 }).$type<AchievementOutcome>().notNull().default("participant"),
     category: varchar("category", { length: 80 }).notNull().default("Competition"),
     description: text("description").notNull().default(""),
